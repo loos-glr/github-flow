@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Flow — Creative Software Developer (GLR)</title>
+  <!-- Let op: Tailwind Play CDN is bedoeld voor ontwikkeling. Voor definitief gebruik: CSS genereren met de Tailwind CLI. Lettertypen zijn systeemfonts (geen Google Fonts, i.v.m. AVG). -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--balk-h, 96px) + 12px); }
+    :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .actief-doel { box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.85); animation: doelPuls 1.6s infinite ease-in-out; }
+    @keyframes doelPuls {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0.35); }
+    }
+    .kbd-toets { border-bottom-width: 4px; }
+    .geen-scrollbar::-webkit-scrollbar { height: 4px; }
+    .geen-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .actief-doel { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased">
+  <a href="#inhoud" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-white text-slate-900 px-3 py-2 rounded-lg border-2 border-blue-700">Ga naar de inhoud</a>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="bg-white border-b border-slate-300">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 border border-slate-300 rounded-full px-3 py-1 mb-2">
+            <span class="w-2 h-2 rounded-full bg-lime-600" aria-hidden="true"></span>
+            Grafisch Lyceum Rotterdam — Creative Software Developer
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">GitHub Flow in groepsprojecten</h1>
+          <p class="text-sm sm:text-base text-slate-700 mt-1">Samenwerken met Issues, branches, Pull Requests en code reviews.</p>
+        </div>
+        <a href="#eerste-hulp" class="inline-flex items-center justify-center self-start sm:self-center text-sm font-semibold text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-400 rounded-xl px-3.5 py-2">Eerste hulp bij foutmeldingen</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky balk: compact, instellingen klappen uit -->
+  <div id="balk" class="sticky top-0 z-30 bg-white border-b border-slate-300 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-1.5 space-y-1">
+      <button type="button" id="instellingenKnop" aria-expanded="false" aria-controls="instellingenPaneel" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-slate-400 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-900">
+        <span class="truncate"><span aria-hidden="true">⚙</span> Instellingen: <span id="instellingenSamenvatting"></span></span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      <nav aria-label="Stappen" class="flex items-center gap-1.5 overflow-x-auto geen-scrollbar pb-0.5 text-xs">
+        <a href="#overzicht" class="nav-pil shrink-0 px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">Overzicht</a>
+        <a href="#team" class="nav-pil shrink-0 px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">Team</a>
+        <span class="text-slate-400 select-none" aria-hidden="true">|</span>
+        <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-700 px-0.5">Start</span>
+        <div id="navSetup" class="flex items-center gap-1 shrink-0"></div>
+        <span class="text-slate-400 select-none" aria-hidden="true">|</span>
+        <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider text-blue-800 px-0.5">Cyclus</span>
+        <div id="navCyclus" class="flex items-center gap-1 shrink-0"></div>
+        <span class="text-slate-400 select-none" aria-hidden="true">|</span>
+        <a href="#eerste-hulp" class="nav-pil shrink-0 px-2.5 py-1 rounded-full font-bold bg-amber-50 text-amber-950 border border-amber-300 hover:bg-amber-100">Eerste hulp</a>
+      </nav>
+    </div>
+
+    <div id="instellingenPaneel" class="hidden absolute left-0 right-0 top-full bg-white border-b border-slate-300 shadow-lg">
+      <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 space-y-3 text-sm">
+        <fieldset>
+          <legend class="font-bold text-slate-900 mb-1">Ontwikkelomgeving</legend>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-tool="ps" class="tool-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">PhpStorm</button>
+            <button type="button" data-tool="vsc" class="tool-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">VS Code</button>
+            <button type="button" data-tool="cli" class="tool-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">Terminal (CLI)</button>
+          </div>
+        </fieldset>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <fieldset>
+            <legend class="font-bold text-slate-900 mb-1">Besturingssysteem</legend>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-os="mac" class="os-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">macOS (⌘)</button>
+              <button type="button" data-os="win" class="os-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">Windows (Ctrl)</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="font-bold text-slate-900 mb-1">Computer</legend>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-device="imac" class="device-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">School-iMac</button>
+              <button type="button" data-device="byod" class="device-knop px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold">Eigen laptop</button>
+            </div>
+          </fieldset>
+        </div>
+        <fieldset>
+          <legend class="font-bold text-slate-900 mb-1">Hoe wil je de voorbeelden gebruiken?</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <button type="button" data-modus="stap" class="modus-knop text-left px-3 py-2 rounded-lg border text-xs sm:text-sm"><strong class="block">Stap voor stap</strong><span class="text-slate-700">Jij bepaalt het tempo met Volgende.</span></button>
+            <button type="button" data-modus="auto" class="modus-knop text-left px-3 py-2 rounded-lg border text-xs sm:text-sm"><strong class="block">Auto-afspelen</strong><span class="text-slate-700">Stopt zelf bij het einde van de stap.</span></button>
+            <button type="button" data-modus="oefen" class="modus-knop text-left px-3 py-2 rounded-lg border text-xs sm:text-sm"><strong class="block">Oefenen</strong><span class="text-slate-700">Geen markering. Zoek zelf de juiste klik of typ het commando.</span></button>
+          </div>
+        </fieldset>
+        <div class="text-right"><button type="button" id="instellingenSluit" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Klaar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="inhoud" class="max-w-4xl mx-auto px-3 sm:px-6 py-6 space-y-6">
+
+    <div id="werkplekBanner" class="bg-blue-50 border border-blue-300 rounded-2xl p-3.5 text-sm text-blue-950">
+      <div id="werkplekBannerTekst"></div>
+    </div>
+
+    <!-- OVERZICHT -->
+    <section id="overzicht" class="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4" aria-labelledby="overzichtKop">
+      <h2 id="overzichtKop" class="text-lg sm:text-xl font-extrabold">Het grote plaatje: twee keer <code class="font-mono text-base bg-slate-100 px-1.5 py-0.5 rounded">main</code></h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+          <p class="font-bold mb-1">Lokaal: jouw computer</p>
+          <p class="text-slate-800 leading-relaxed">Hier staat <strong>jouw kopie</strong> van het project, met jouw eigen <code class="font-mono">main</code>. Alleen jij ziet wat je hier doet. Git houdt je hier niet tegen als je op <code class="font-mono">main</code> werkt.</p>
+        </div>
+        <div class="bg-violet-50 border border-violet-300 rounded-xl p-3.5">
+          <p class="font-bold mb-1">Remote: GitHub</p>
+          <p class="text-slate-800 leading-relaxed">Hier staat de gedeelde versie, met de <code class="font-mono">main</code> van het team. <code class="font-mono">origin</code> is de bijnaam die Git aan jullie repository op GitHub geeft. GitHub zet <code class="font-mono">main</code> op slot (branch protection).</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-800 bg-amber-50 border border-amber-300 rounded-xl p-3"><strong>Let op:</strong> je lokale <code class="font-mono">main</code> wordt niet vanzelf bijgewerkt. Daarom bestaan Stap 8 en Stap 9.</p>
+
+      <!-- Breed scherm -->
+      <div class="bg-slate-50 border border-slate-300 rounded-xl p-2">
+        <svg viewBox="0 0 780 300" class="hidden min-[700px]:block w-full h-auto" role="img" aria-label="Overzicht van de cyclus. Lokaal: stap 2 branch maken vanaf main en stap 3 commits. Stap 4 push brengt de branch naar GitHub. Daar volgen stap 5 Pull Request, stap 6 review en stap 7 merge in main op GitHub. Daarna schakel je lokaal terug naar main (stap 8) en haal je met pull de nieuwe main op (stap 9).">
+          <rect x="16" y="10" width="334" height="280" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"></rect>
+          <rect x="366" y="10" width="398" height="280" rx="12" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"></rect>
+          <text x="183" y="34" font-size="14" font-weight="800" fill="#1e293b" text-anchor="middle">LOKAAL (jouw computer)</text>
+          <text x="183" y="52" font-size="12.5" font-weight="600" fill="#475569" text-anchor="middle">alleen zichtbaar voor jou</text>
+          <text x="565" y="34" font-size="14" font-weight="800" fill="#5b21b6" text-anchor="middle">GITHUB (remote)</text>
+          <text x="565" y="52" font-size="12.5" font-weight="600" fill="#6d28d9" text-anchor="middle">zichtbaar voor het hele team</text>
+
+          <line x1="36" y1="222" x2="340" y2="222" stroke="#64748b" stroke-width="7" stroke-linecap="round"></line>
+          <line x1="384" y1="222" x2="742" y2="222" stroke="#64748b" stroke-width="7" stroke-linecap="round"></line>
+          <text x="36" y="206" font-size="14" font-weight="800" fill="#0f172a">main (lokaal)</text>
+          <text x="384" y="206" font-size="14" font-weight="800" fill="#0f172a">main (GitHub)</text>
+
+          <path d="M96 222 C96 122, 124 122, 160 122 H615 C655 122, 675 168, 675 222" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"></path>
+          <circle cx="96" cy="222" r="9" fill="#475569"></circle>
+          <text x="96" y="246" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">2 branch</text>
+          <rect x="108" y="76" width="176" height="24" rx="6" fill="#dbeafe"></rect>
+          <text x="196" y="93" font-size="12.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">feature/14-winkelwagen</text>
+
+          <circle cx="178" cy="122" r="9" fill="#2563eb"></circle>
+          <circle cx="264" cy="122" r="9" fill="#2563eb"></circle>
+          <text x="178" y="148" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle">3 commit</text>
+          <text x="264" y="148" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="middle">3 commit</text>
+
+          <line x1="358" y1="76" x2="358" y2="176" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="5 4"></line>
+          <path d="M332 100 H382 l-7 -6 M382 100 l-7 6" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <text x="358" y="68" font-size="14" font-weight="800" fill="#9a3412" text-anchor="middle">4 push</text>
+
+          <rect x="408" y="98" width="200" height="46" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2.5"></rect>
+          <text x="508" y="116" font-size="13" font-weight="800" fill="#166534" text-anchor="middle">5 Pull Request (#14)</text>
+          <text x="508" y="134" font-size="12.5" font-weight="700" fill="#166534" text-anchor="middle">6 Review door teamgenoot</text>
+
+          <circle cx="675" cy="222" r="12" fill="#6d28d9"></circle>
+          <text x="646" y="170" font-size="14" font-weight="800" fill="#5b21b6" text-anchor="end">7 merge</text>
+
+          <circle cx="200" cy="222" r="7" fill="#0f766e"></circle>
+          <text x="200" y="246" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="middle">8 switch</text>
+          <path d="M675 236 C675 272, 500 272, 300 272 C270 272, 270 250, 270 236" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="6 4"></path>
+          <path d="M263 247 L270 235 L277 247" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <rect x="448" y="260" width="146" height="24" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"></rect>
+          <text x="521" y="277" font-size="13" font-weight="800" fill="#115e59" text-anchor="middle">9 pull naar lokaal</text>
+        </svg>
+
+        <!-- Smal scherm -->
+        <svg viewBox="0 0 360 490" class="block min-[700px]:hidden w-full h-auto max-w-sm mx-auto" role="img" aria-label="Overzicht van de cyclus. Lokaal: stap 2 branch maken vanaf main en stap 3 commits. Stap 4 push brengt de branch naar GitHub. Daar volgen stap 5 Pull Request, stap 6 review en stap 7 merge in main op GitHub. Daarna schakel je lokaal terug naar main (stap 8) en haal je met pull de nieuwe main op (stap 9).">
+          <rect x="6" y="6" width="170" height="478" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"></rect>
+          <rect x="184" y="6" width="170" height="478" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"></rect>
+          <text x="91" y="28" font-size="13.5" font-weight="800" fill="#1e293b" text-anchor="middle">LOKAAL</text>
+          <text x="91" y="45" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">jouw computer</text>
+          <text x="269" y="28" font-size="13.5" font-weight="800" fill="#5b21b6" text-anchor="middle">GITHUB</text>
+          <text x="269" y="45" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle">remote</text>
+
+          <line x1="30" y1="66" x2="30" y2="470" stroke="#64748b" stroke-width="6" stroke-linecap="round"></line>
+          <line x1="204" y1="66" x2="204" y2="470" stroke="#64748b" stroke-width="6" stroke-linecap="round"></line>
+          <text x="42" y="84" font-size="13.5" font-weight="800" fill="#0f172a">main</text>
+          <text x="216" y="84" font-size="13.5" font-weight="800" fill="#0f172a">main</text>
+
+          <path d="M30 124 C30 150, 80 140, 80 170 V300" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"></path>
+          <circle cx="30" cy="124" r="9" fill="#475569"></circle>
+          <text x="46" y="129" font-size="13.5" font-weight="700" fill="#1e293b">2 branch</text>
+          <text x="92" y="180" font-size="12.5" font-weight="700" fill="#1e40af">feature</text>
+          <circle cx="80" cy="210" r="8" fill="#2563eb"></circle>
+          <circle cx="80" cy="248" r="8" fill="#2563eb"></circle>
+          <text x="94" y="215" font-size="13" font-weight="700" fill="#1e40af">3 commit</text>
+          <text x="94" y="253" font-size="13" font-weight="700" fill="#1e40af">3 commit</text>
+
+          <line x1="80" y1="290" x2="244" y2="290" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 4"></line>
+          <path d="M236 283 L246 290 L236 297" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <text x="163" y="280" font-size="13.5" font-weight="800" fill="#9a3412" text-anchor="middle">4 push</text>
+
+          <path d="M250 290 V340 C250 372, 204 360, 204 392" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"></path>
+          <rect x="194" y="298" width="156" height="46" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2.5"></rect>
+          <text x="272" y="316" font-size="13" font-weight="800" fill="#166534" text-anchor="middle">5 Pull Request</text>
+          <text x="272" y="334" font-size="13" font-weight="700" fill="#166534" text-anchor="middle">6 Review</text>
+          <circle cx="204" cy="396" r="11" fill="#6d28d9"></circle>
+          <text x="220" y="401" font-size="13.5" font-weight="800" fill="#5b21b6">7 merge</text>
+
+          <circle cx="30" cy="424" r="7" fill="#0f766e"></circle>
+          <text x="44" y="429" font-size="13.5" font-weight="700" fill="#0f766e">8 switch</text>
+          <path d="M204 452 H38" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="6 4"></path>
+          <path d="M46 445 L34 452 L46 459" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <text x="120" y="444" font-size="13.5" font-weight="800" fill="#115e59" text-anchor="middle">9 pull</text>
+        </svg>
+      </div>
+
+      <!-- Wie doet wat -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border border-slate-300 rounded-xl overflow-hidden">
+          <caption class="text-left font-bold px-1 pb-1.5">Wie doet wat, en waar?</caption>
+          <thead class="bg-slate-100 text-left text-slate-900">
+            <tr><th scope="col" class="px-2.5 py-1.5">Stap</th><th scope="col" class="px-2.5 py-1.5">Waar</th><th scope="col" class="px-2.5 py-1.5">Wie</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr><td class="px-2.5 py-1.5">Issue kiezen, jezelf als Assignee instellen</td><td class="px-2.5 py-1.5">GitHub</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>2</strong> Branch maken</td><td class="px-2.5 py-1.5">Lokaal</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>3</strong> Commit</td><td class="px-2.5 py-1.5">Lokaal</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>4</strong> Push</td><td class="px-2.5 py-1.5">Lokaal naar GitHub</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>5</strong> Pull Request openen</td><td class="px-2.5 py-1.5">GitHub</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr class="bg-purple-50"><td class="px-2.5 py-1.5"><strong>6</strong> Code review</td><td class="px-2.5 py-1.5">GitHub</td><td class="px-2.5 py-1.5 font-semibold">Reviewer (teamgenoot)</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>7</strong> Merge en branch verwijderen</td><td class="px-2.5 py-1.5">GitHub</td><td class="px-2.5 py-1.5">Bouwer, na de approval</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>8</strong> Switch naar main</td><td class="px-2.5 py-1.5">Lokaal</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+            <tr><td class="px-2.5 py-1.5"><strong>9</strong> Pull</td><td class="px-2.5 py-1.5">GitHub naar lokaal</td><td class="px-2.5 py-1.5">Bouwer</td></tr>
+          </tbody>
+        </table>
+        <p class="text-xs text-slate-700 mt-1.5">In een groep loopt dit tegelijk voor meerdere mensen. Je bent dus bij je eigen werk bouwer en bij het werk van een teamgenoot reviewer.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <div class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+          <p class="inline-block font-mono font-bold bg-slate-200 px-2 py-0.5 rounded mb-1.5">main</p>
+          <p class="text-slate-800 leading-relaxed">De versie van het project die <strong>altijd moet werken</strong>. Op GitHub kun je er niet rechtstreeks naartoe pushen. Lokaal houdt Git je niet tegen, dus maak altijd eerst een branch.</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-300 rounded-xl p-3.5">
+          <p class="inline-block font-mono font-bold text-blue-950 bg-blue-100 px-2 py-0.5 rounded mb-1.5">feature-branch</p>
+          <p class="text-slate-800 leading-relaxed">Een aparte kopie van de code waarin jij aan één taak werkt, bijvoorbeeld <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-blue-300">feature/14-winkelwagen</code>. Loopt iets fout? Dan blijft <code class="font-mono text-xs">main</code> heel.</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5">
+          <p class="inline-block font-mono font-bold text-amber-950 bg-amber-200 px-2 py-0.5 rounded mb-1.5">Issue (#14)</p>
+          <p class="text-slate-800 leading-relaxed">Eén taak op GitHub. Zet jezelf als <em>Assignee</em>, dan ziet iedereen wie wat doet. Met <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-amber-300">Closes #14</code> in je PR sluit het Issue vanzelf na de merge.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team" class="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm space-y-3" aria-labelledby="teamKop">
+      <h2 id="teamKop" class="text-lg sm:text-xl font-extrabold">Eenmalig per groep: repository en regels instellen</h2>
+      <p class="text-sm text-slate-800">Eén iemand uit de groep doet dit samen met de anderen op het scherm, aan het begin van het project. Daarna kan niemand per ongeluk iets kapotmaken in <code class="font-mono">main</code>.</p>
+
+      <details class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+        <summary class="cursor-pointer font-bold text-sm">1. Repository en teamgenoten <span aria-hidden="true">▾</span></summary>
+        <ol class="mt-2 space-y-1.5 text-sm list-decimal pl-5 text-slate-800">
+          <li>Maak de repository aan als <strong>Public</strong> (zo werken de regels hieronder ook met een gratis account), met een README.</li>
+          <li>Voeg teamgenoten toe: <em>Settings ▸ Collaborators ▸ Add people</em>. Zonder dit kan niemand een branch pushen.</li>
+          <li>Voeg het <code class="font-mono">.gitignore</code>-bestand hieronder toe vóórdat iemand code commit.</li>
+        </ol>
+      </details>
+
+      <details class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+        <summary class="cursor-pointer font-bold text-sm">2. Zet <code class="font-mono">main</code> op slot (ruleset) <span aria-hidden="true">▾</span></summary>
+        <div class="mt-2 text-sm text-slate-800 space-y-2">
+          <p>Ga naar <em>Settings ▸ Rules ▸ Rulesets ▸ New ruleset ▸ New branch ruleset</em>. GitHub past de namen soms aan, dus zoek de opties die erop lijken.</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><em>Ruleset name</em>: <code class="font-mono">main beschermen</code></li>
+            <li><em>Enforcement status</em>: <strong>Active</strong></li>
+            <li><em>Bypass list</em>: <strong>leeg laten</strong>. Dan geldt de regel ook voor degene die de repository maakte.</li>
+            <li><em>Target branches ▸ Add target ▸ Include default branch</em></li>
+            <li>Vink aan: <em>Restrict deletions</em> en <em>Block force pushes</em></li>
+            <li>Vink aan: <em>Require a pull request before merging</em>, met <em>Required approvals: 1</em>, <em>Dismiss stale pull request approvals when new commits are pushed</em> en <em>Require conversation resolution before merging</em></li>
+            <li><em>Allowed merge methods</em>: alleen <strong>Merge</strong>. Zo blijft de volledige historie bewaard.</li>
+          </ul>
+          <p>Ga daarna naar <em>Settings ▸ General ▸ Pull Requests</em>. Zet <em>Allow squash merging</em> en <em>Allow rebase merging</em> <strong>uit</strong> en zet <em>Automatically delete head branches</em> <strong>aan</strong>.</p>
+          <p class="bg-amber-50 border border-amber-300 rounded-lg p-2.5"><strong>Test het:</strong> commit lokaal iets op <code class="font-mono">main</code> en push. Je moet <code class="font-mono">GH006: Protected branch update failed</code> krijgen. Lukt de push wel? Dan staat de regel verkeerd of is de repository privé zonder Pro-account. Dan werkt branch protection niet.</p>
+        </div>
+      </details>
+
+      <details class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+        <summary class="cursor-pointer font-bold text-sm">3. Teamafspraken <span aria-hidden="true">▾</span></summary>
+        <ul class="mt-2 list-disc pl-5 space-y-1 text-sm text-slate-800">
+          <li>De <strong>bouwer</strong> klikt op Merge, nadat de reviewer heeft goedgekeurd.</li>
+          <li>Een review is binnen één lesdag klaar. Wissel van reviewer, zodat iedereen alle code leert kennen.</li>
+          <li>Niemand heeft meer dan twee open Pull Requests tegelijk.</li>
+          <li>Een Issue is één taak. De Pull Requests hoeven niet op het Project Board.</li>
+        </ul>
+      </details>
+
+      <div class="bg-slate-50 border border-slate-300 rounded-xl p-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-sm font-bold">.gitignore: wat nooit in Git hoort</h3>
+            <p class="text-xs text-slate-700">Bestand in de hoofdmap van de repository. Zit <code class="font-mono">.idea</code> al in Git? Verwijder het eenmalig met <code class="font-mono">git rm -r --cached .idea</code> en commit.</p>
+          </div>
+          <button type="button" data-kopieer="gitignoreTekst" class="kopieer-knop self-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white">Kopieer</button>
+        </div>
+        <pre id="gitignoreTekst" class="font-mono text-xs bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto leading-relaxed"># macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Geheimen
+.env
+
+# Afhankelijkheden
+vendor/
+node_modules/</pre>
+      </div>
+    </section>
+
+    <div class="flex items-center gap-3 pt-2">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 bg-slate-200 px-3 py-1 rounded-full">Fase A — Werkplek klaarmaken</h2>
+      <div class="h-px bg-slate-400 flex-1" aria-hidden="true"></div>
+    </div>
+    <div id="setupContainer" class="space-y-6"></div>
+
+    <div class="flex items-center gap-3 pt-4">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-100 border border-blue-300 px-3 py-1 rounded-full">Fase B — De feature-cyclus (herhaal voor elk Issue)</h2>
+      <div class="h-px bg-blue-300 flex-1" aria-hidden="true"></div>
+    </div>
+    <div id="cyclusContainer" class="space-y-6"></div>
+
+    <section class="bg-emerald-50 border-2 border-emerald-600 rounded-2xl p-5 shadow-sm space-y-4" aria-labelledby="rondKop">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="rondKop" class="text-lg font-extrabold text-emerald-950">Cyclus rond. Klaar voor je volgende Issue?</h2>
+          <p class="text-sm text-emerald-950 mt-0.5">Je Pull Request is gemerged, je zit lokaal op <code class="font-mono font-bold">main</code> en je hebt gepulld. Pak een nieuw Issue en start bij <a href="#stap2" class="font-bold underline">Stap 2</a>.</p>
+        </div>
+        <a href="#stap2" class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">Naar Stap 2</a>
+      </div>
+      <div class="bg-white border border-emerald-300 rounded-xl p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-sm font-bold">PR-sjabloon voor jullie repository</h3>
+            <p class="text-xs text-slate-700">Maak het bestand <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">.github/pull_request_template.md</code> aan. GitHub vult de tekst dan bij elke nieuwe PR in.</p>
+          </div>
+          <button type="button" data-kopieer="prTemplateTekst" class="kopieer-knop self-start shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white">Kopieer sjabloon</button>
+        </div>
+        <pre id="prTemplateTekst" class="font-mono text-xs bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto leading-relaxed">## Wat is er aangepast?
+Closes #
+
+- Korte beschrijving van de feature of bugfix.
+
+## Hoe test de reviewer dit?
+1. Open de branch en start de pagina ...
+2. Controleer of ...
+
+## Controle voor je een review vraagt
+- [ ] Mijn code werkt zonder foutmeldingen
+- [ ] Geen persoonlijke bestanden meegecommit (.env, .idea)
+- [ ] Ik heb mijn eigen wijzigingen nagelezen onder Files changed</pre>
+      </div>
+    </section>
+
+    <section id="eerste-hulp" class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 shadow-sm" aria-labelledby="hulpKop">
+      <div class="mb-4">
+        <p class="inline-block text-xs font-bold uppercase tracking-wider text-amber-950 bg-amber-100 px-2.5 py-1 rounded-full">Troubleshooting</p>
+        <h2 id="hulpKop" class="text-xl font-extrabold mt-2">Eerste hulp bij foutmeldingen en problemen</h2>
+        <p class="text-sm text-slate-700 mt-0.5">Zoek met <kbd class="font-mono bg-slate-100 border border-slate-300 rounded px-1">⌘ F</kbd> / <kbd class="font-mono bg-slate-100 border border-slate-300 rounded px-1">Ctrl F</kbd> op een woord uit je foutmelding. De uitleg past zich aan op jouw omgeving: <strong id="hulpActieveToolLabel" class="text-slate-900">PhpStorm</strong>.</p>
+      </div>
+      <div id="hulpContainer" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-700">
+    Grafisch Lyceum Rotterdam · Creative Software Developer (MBO 4) · Kies bovenin je omgeving: PhpStorm, VS Code of Terminal.
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // ============================================================================
+        // 1. STATUS
+        // ============================================================================
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        const leesOpslag = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } };
+        const schrijfOpslag = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+
+        const staat = {
+          tool: leesOpslag('glr_gf2_tool', 'ps'),
+          os: leesOpslag('glr_gf2_os', isMac ? 'mac' : 'win'),
+          device: leesOpslag('glr_gf2_device', 'imac'),
+          modus: leesOpslag('glr_gf2_modus', 'stap'), // 'stap' | 'auto' | 'oefen'
+          reviewScenario: 'approve'
+        };
+        const toolNamen = { ps: 'PhpStorm', vsc: 'VS Code', cli: 'Terminal (CLI)' };
+        const modusNamen = { stap: 'Stap voor stap', auto: 'Auto-afspelen', oefen: 'Oefenen' };
+        const K = (mac, win) => (staat.os === 'mac' ? mac : win);
+
+        const E = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const liveEl = document.getElementById('live');
+        const meld = (t) => { liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = t; }, 40); };
+
+        // ============================================================================
+        // 2. STAPPENDATA
+        // ============================================================================
+        const maakStappenData = () => {
+          const isImac = staat.device === 'imac';
+          const REPO = 'https://github.com/glr-csd/webshop-team3.git';
+          const NOREPLY = '12345678+jouwnaam@users.noreply.github.com';
+
+          return [
+            {
+              nr: '0', fase: 'setup', naam: 'Koppelen', rol: 'Jij (bouwer)',
+              frequentie: isImac ? 'Op de school-iMac: na elke reset' : 'Eenmalig op je eigen laptop',
+              zin: 'Zorg dat je omgeving weet wie jij bent: inloggen bij GitHub, en je naam en e-mailadres voor je commits.',
+              wat: 'Je regelt twee dingen. 1. Inloggen: anders mag je niet clonen of pushen. 2. Naam en e-mailadres: Git zet die in elke commit. Inloggen in PhpStorm of VS Code stelt je naam en e-mailadres niet in.',
+              waarom: 'Je commits zijn openbaar als de repository publiek is. Gebruik daarom het noreply-adres van GitHub in plaats van je eigen e-mailadres. Zo blijft je echte adres privé.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git config --global user.name "Voornaam Achternaam"', `git config --global user.email "${NOREPLY}"`] },
+              extra: [{ titel: 'Foutmeldingen bij inloggen en commits', tabel: [
+                ['Author identity unknown', 'Je hebt naam en e-mailadres nog niet ingesteld. Doe de twee git config-commando\'s hierboven.'],
+                ['Support for password authentication was removed', 'Een wachtwoord werkt niet meer. Log in via de browser (PhpStorm of VS Code) of met een Personal Access Token.'],
+                ['GH007: Your push would publish a private email address', 'Je gebruikt je echte e-mailadres. Gebruik het noreply-adres uit GitHub ▸ Settings ▸ Emails.']
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: Settings openen', uitleg: `Open de instellingen met ${K('⌘ + ,', 'Ctrl + Alt + S')}. Zonder sneltoets: ${K('PhpStorm ▸ Settings…', 'hoofdmenu ☰ ▸ File ▸ Settings…')}`, toetsen: K(['⌘', ','], ['Ctrl', 'Alt', 'S']), doel: 'menu-settings', elementen: [
+                    { id: 'menu-settings', tekst: K('PhpStorm ▸ Settings…', '☰ ▸ File ▸ Settings…'), pos: 'linksboven' }
+                  ]},
+                  { app: 'ps', locatie: 'Settings-venster', uitleg: 'Open in de linkerkolom Version Control ▸ GitHub.', doel: 'vc-github', elementen: [
+                    { id: 'vc-github', tekst: 'Version Control ▸ GitHub', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'Settings ▸ GitHub', uitleg: 'Klik op + en kies Log In via GitHub…. Je standaardbrowser opent (op de school-iMac is dat Safari). Log daar in bij GitHub en klik op Authorize.', doel: 'btn-login', elementen: [
+                    { id: 'btn-plus', tekst: '+  Add account', pos: 'dialoog-links', subtiel: true },
+                    { id: 'btn-login', tekst: 'Log In via GitHub…', pos: 'dialoog-links', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'GitHub.com: Settings ▸ Emails', uitleg: 'Ga op GitHub naar Settings ▸ Emails. Zet Keep my email addresses private aan en kopieer het adres dat eindigt op @users.noreply.github.com.', doel: 'gh-noreply', elementen: [
+                    { id: 'gh-priv', tekst: '☑ Keep my email addresses private', pos: 'dialoog-midden', subtiel: true },
+                    { id: 'gh-noreply', tekst: `${NOREPLY}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'cli', map: '~', locatie: 'Terminal in PhpStorm', uitleg: `Open de Terminal in PhpStorm (${K('⌥ + F12', 'Alt + F12')}) en stel je naam in. PhpStorm vraagt hier zelf niet naar.`, cmd: 'git config --global user.name "Voornaam Achternaam"', output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal in PhpStorm', uitleg: 'Stel je noreply-adres in (plak het adres dat je net kopieerde).', cmd: `git config --global user.email "${NOREPLY}"`, output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal in PhpStorm', uitleg: 'Controleer je instellingen.', cmd: 'git config --global --list', output: ['user.name=Voornaam Achternaam', `user.email=${NOREPLY}`], resultaat: 'Ingelogd, naam en e-mailadres staan ingesteld' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: Accounts', uitleg: 'Klik linksonder op het Accounts-icoon.', doel: 'vsc-acc', elementen: [
+                    { id: 'vsc-acc', tekst: 'Accounts (poppetje, linksonder)', pos: 'status-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'VS Code: Accounts-menu', uitleg: 'Kies Sign in with GitHub… en rond het inloggen af in je browser (op de school-iMac is dat Safari). De tekst kan per versie iets anders zijn.', doel: 'vsc-gh-login', elementen: [
+                    { id: 'vsc-gh-login', tekst: 'Sign in with GitHub…', pos: 'dialoog-links', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'GitHub.com: Settings ▸ Emails', uitleg: 'Ga op GitHub naar Settings ▸ Emails. Zet Keep my email addresses private aan en kopieer het adres dat eindigt op @users.noreply.github.com.', doel: 'gh-noreply', elementen: [
+                    { id: 'gh-priv', tekst: '☑ Keep my email addresses private', pos: 'dialoog-midden', subtiel: true },
+                    { id: 'gh-noreply', tekst: `${NOREPLY}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'cli', map: '~', locatie: 'Terminal in VS Code', uitleg: `Open de terminal in VS Code (${K('⌃ + `', 'Ctrl + `')}) en stel je naam in.`, cmd: 'git config --global user.name "Voornaam Achternaam"', output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal in VS Code', uitleg: 'Stel je noreply-adres in.', cmd: `git config --global user.email "${NOREPLY}"`, output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal in VS Code', uitleg: 'Controleer je instellingen.', cmd: 'git config --global --list', output: ['user.name=Voornaam Achternaam', `user.email=${NOREPLY}`], resultaat: 'Ingelogd, naam en e-mailadres staan ingesteld' }
+                ],
+                cli: [
+                  { app: 'gh', locatie: 'GitHub.com: Settings ▸ Emails', uitleg: 'Ga op GitHub naar Settings ▸ Emails. Zet Keep my email addresses private aan en kopieer het adres dat eindigt op @users.noreply.github.com.', doel: 'gh-noreply', elementen: [
+                    { id: 'gh-priv', tekst: '☑ Keep my email addresses private', pos: 'dialoog-midden', subtiel: true },
+                    { id: 'gh-noreply', tekst: `${NOREPLY}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'cli', map: '~', locatie: 'Terminal', uitleg: 'Stel je naam in zodat teamgenoten zien van wie een commit komt.', cmd: 'git config --global user.name "Voornaam Achternaam"', output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal', uitleg: 'Stel je noreply-adres in.', cmd: `git config --global user.email "${NOREPLY}"`, output: [] },
+                  { app: 'cli', map: '~', locatie: 'Terminal', uitleg: 'Controleer je instellingen. Inloggen doe je apart: zie de tip hieronder.', cmd: 'git config --global --list', output: ['user.name=Voornaam Achternaam', `user.email=${NOREPLY}`], resultaat: 'Naam en e-mailadres staan ingesteld' }
+                ]
+              },
+              extraCli: [{ titel: 'Inloggen vanuit de terminal', regels: [
+                'Welke Git op de computer staat, verschilt. Een wachtwoord werkt niet meer.',
+                'Makkelijkste route: clone via PhpStorm of VS Code (die loggen je in via de browser). In de terminal van VS Code werkt git push daarna ook.',
+                'Is GitHub CLI geïnstalleerd? Check met gh --version. Dan werkt: gh auth login, gevolgd door gh auth setup-git.'
+              ] }]
+            },
+            {
+              nr: '1', fase: 'setup', naam: 'Clone', rol: 'Jij (bouwer)',
+              frequentie: isImac ? 'Is je projectmap weg? Dan opnieuw' : 'Eenmalig bij de start van het project',
+              zin: 'Haal een kopie van de groeps-repository van GitHub naar jouw computer.',
+              wat: 'Clone downloadt alle projectbestanden en de hele geschiedenis. Git geeft jullie repository op GitHub automatisch de bijnaam origin.',
+              waarom: 'Lokaal kun je de applicatie draaien en testen voordat je iets deelt met je team.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: [`git clone ${REPO}`, 'cd webshop-team3'] },
+              extra: [{ titel: 'Waar staat mijn map?', regels: [
+                'Kies zelf een map in je gebruikersmap, bijvoorbeeld Projects. Onthoud waar je hem zet.',
+                isImac ? 'Op de school-iMac is de map na de reset (elke 24 uur) weg. Alles wat je niet gepusht hebt, is dan ook weg.' : 'Op je eigen laptop blijft de map staan.'
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'gh', locatie: 'GitHub.com: repository', uitleg: 'Klik op de groene knop <> Code en kopieer de HTTPS-link.', doel: 'gh-copy', elementen: [
+                    { id: 'gh-code', tekst: '<> Code ▾', pos: 'rechtsboven', subtiel: true },
+                    { id: 'gh-copy', tekst: `${REPO}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'ps', locatie: 'PhpStorm: welkomstscherm', uitleg: 'Staat PhpStorm op het welkomstscherm? Klik dan op Clone Repository. Is er al een project open? Kies File ▸ New ▸ Project from Version Control…', doel: 'ps-vcs', elementen: [
+                    { id: 'ps-vcs', tekst: 'Clone Repository', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'PhpStorm: Clone-venster', uitleg: 'Plak de URL, kijk bij Directory in welke map het project komt, en klik op Clone.', doel: 'ps-clone-btn', elementen: [
+                    { id: 'ps-url', tekst: `URL: ${REPO}`, pos: 'dialoog-midden', veld: true },
+                    { id: 'ps-dir', tekst: 'Directory: ~/Projects/webshop-team3', pos: 'dialoog-midden', veld: true },
+                    { id: 'ps-clone-btn', tekst: 'Clone', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'PhpStorm: Trust Project', uitleg: 'PhpStorm vraagt of je dit project vertrouwt. Het is jullie eigen project: klik op Trust Project.', doel: 'ps-trust', elementen: [
+                    { id: 'ps-trust', tekst: 'Trust Project', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'PhpStorm: project geopend', uitleg: 'Het project staat lokaal klaar op branch main.', branchLabel: 'main', resultaat: 'Project gecloned naar je computer' }
+                ],
+                vsc: [
+                  { app: 'gh', locatie: 'GitHub.com: repository', uitleg: 'Klik op de groene knop <> Code en kopieer de HTTPS-link.', doel: 'gh-copy', elementen: [
+                    { id: 'gh-code', tekst: '<> Code ▾', pos: 'rechtsboven', subtiel: true },
+                    { id: 'gh-copy', tekst: `${REPO}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'vsc', locatie: 'VS Code: Source Control', uitleg: `Open Source Control (${K('⌃ + ⇧ + G', 'Ctrl + Shift + G')}) en klik op Clone Repository. Of open het Command Palette (${K('⌘ + ⇧ + P', 'Ctrl + Shift + P')}) en typ Git: Clone.`, toetsen: K(['⌃', '⇧', 'G'], ['Ctrl', 'Shift', 'G']), doel: 'vsc-pal', elementen: [
+                    { id: 'vsc-pal', tekst: 'Clone Repository', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'VS Code: URL plakken', uitleg: 'Plak de URL en druk op Enter. Kies daarna de map waarin het project moet komen.', doel: 'vsc-url', elementen: [
+                    { id: 'vsc-url', tekst: `${REPO}   [Enter ↵]`, pos: 'boven-midden', veld: true }
+                  ]},
+                  { app: 'vsc', locatie: 'VS Code: melding', uitleg: 'Rechtsonder verschijnt een melding. Klik op Open om het project te openen. De tekst kan per versie iets anders zijn.', doel: 'vsc-open', elementen: [
+                    { id: 'vsc-open', tekst: 'Open', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'vsc', locatie: 'VS Code: klaar', uitleg: 'De projectmap is geopend en gekoppeld aan origin.', branchLabel: 'main', resultaat: 'Project gecloned en geopend' }
+                ],
+                cli: [
+                  { app: 'gh', locatie: 'GitHub.com: repository', uitleg: 'Klik op de groene knop <> Code en kopieer de HTTPS-link.', doel: 'gh-copy', elementen: [
+                    { id: 'gh-copy', tekst: `${REPO}   [Kopieer]`, pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'cli', map: '~', locatie: 'Terminal', uitleg: 'Ga naar de map waarin je project moet komen.', cmd: 'cd ~/Projects', output: [] },
+                  { app: 'cli', map: '~/Projects', locatie: 'Terminal', uitleg: 'Clone de repository.', cmd: `git clone ${REPO}`, output: ["Cloning into 'webshop-team3'...", 'remote: Enumerating objects: 48, done.', 'Receiving objects: 100% (48/48), done.'] },
+                  { app: 'cli', map: '~/Projects', locatie: 'Terminal', uitleg: 'Ga de nieuwe projectmap in. Dit vergeet je snel.', cmd: 'cd webshop-team3', output: [], resultaat: 'Je zit nu in de projectmap' }
+                ]
+              }
+            },
+            {
+              nr: '2', fase: 'cyclus', naam: 'Branch', rol: 'Jij (bouwer)',
+              frequentie: 'Bij elke nieuwe taak (Issue)',
+              zin: 'Kies een Issue, zet jezelf als Assignee en maak vanaf een bijgewerkte main een eigen branch met het Issue-nummer erin.',
+              wat: 'Je maakt een aparte kopie van de code naast main, bijvoorbeeld feature/14-winkelwagen (Issue #14). Alles wat je nu bouwt, gebeurt op deze branch.',
+              waarom: 'main blijft stabiel, en iedereen ziet aan de branchnaam aan welk Issue jij werkt.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git switch -c feature/14-winkelwagen'], noot: 'Ken je git checkout -b? git switch -c doet hetzelfde.' },
+              vraag: { q: 'Je wilt een nieuwe branch maken. Op welke branch moet je dan staan?', opties: ['Op een oude feature-branch', 'Op een bijgewerkte main (na Stap 9)', 'Maakt niet uit'], goed: 1, uitleg: 'Je nieuwe branch begint op de plek waar je nu staat. Begin dus op main die je net gepulld hebt.' },
+              extra: [{ titel: 'Voordat je begint', regels: [
+                'Doe eerst Stap 9 (Pull), zodat je main up-to-date is.',
+                'Git zegt "Your branch is up to date with origin/main". Dat zegt alleen iets over het laatste moment dat je iets ophaalde. Git kijkt niet live op GitHub.',
+                'Heb je een oudere PhpStorm (Classic UI)? Dan staat de branch rechtsonder in de statusbalk.'
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: branch-widget', uitleg: 'Controleer linksboven dat je op main zit en klik op de branchnaam main.', branchLabel: 'main', doel: 'ps-br-widget', elementen: [
+                    { id: 'ps-br-widget', tekst: '⎇ main ▾', pos: 'linksboven' }
+                  ]},
+                  { app: 'ps', locatie: 'Branch-menu', uitleg: 'Klik in het menu op + New Branch…', branchLabel: 'main', doel: 'ps-new-br', elementen: [
+                    { id: 'ps-new-br', tekst: '+ New Branch…', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'Nieuwe branch benoemen', uitleg: 'Typ de naam met het Issue-nummer erin (geen spaties). Laat Checkout branch aan staan en klik op Create.', branchLabel: 'main', doel: 'ps-create-br', elementen: [
+                    { id: 'ps-br-input', tekst: 'Name: feature/14-winkelwagen', pos: 'dialoog-midden', veld: true },
+                    { id: 'ps-create-br', tekst: 'Create', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'Actieve branch gewijzigd', uitleg: 'Bovenin staat nu feature/14-winkelwagen. Je kunt beginnen met bouwen.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Je werkt op feature/14-winkelwagen' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: statusbalk', uitleg: 'Klik linksonder op de branchnaam main.', branchLabel: 'main', doel: 'vsc-br', elementen: [
+                    { id: 'vsc-br', tekst: '⎇ main', pos: 'status-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'Branch-lijst', uitleg: 'Kies bovenin + Create new branch…', branchLabel: 'main', doel: 'vsc-create-br', elementen: [
+                    { id: 'vsc-create-br', tekst: '+ Create new branch…', pos: 'boven-midden' }
+                  ]},
+                  { app: 'vsc', locatie: 'Branchnaam invoeren', uitleg: 'Typ feature/14-winkelwagen en druk op Enter.', branchLabel: 'main', doel: 'vsc-br-naam', elementen: [
+                    { id: 'vsc-br-naam', tekst: 'feature/14-winkelwagen   [Enter ↵]', pos: 'boven-midden', veld: true }
+                  ]},
+                  { app: 'vsc', locatie: 'Statusbalk bijgewerkt', uitleg: 'Linksonder staat nu feature/14-winkelwagen.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Je werkt op feature/14-winkelwagen' }
+                ],
+                cli: [
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Controleer eerst of je op een schone main staat.', cmd: 'git status', output: ['On branch main', "Your branch is up to date with 'origin/main'.", 'nothing to commit, working tree clean'] },
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Maak de branch aan en schakel er meteen naartoe.', cmd: 'git switch -c feature/14-winkelwagen', output: ["Switched to a new branch 'feature/14-winkelwagen'"], resultaat: 'Je werkt op feature/14-winkelwagen' }
+                ]
+              }
+            },
+            {
+              nr: '3', fase: 'cyclus', naam: 'Commit', rol: 'Jij (bouwer)',
+              frequentie: 'Vaak: na elk werkend stapje',
+              zin: 'Leg een werkend tussenstapje vast in een commit. De commit staat nog alleen op jouw computer.',
+              wat: 'Je kiest welke bestanden bij deze commit horen en geeft de commit een duidelijke boodschap. In PhpStorm kies je bestanden met vinkjes. In VS Code en de terminal "stage" je ze eerst (git add).',
+              waarom: 'Met kleine commits kun je altijd terug naar een werkend punt, en begrijpt je reviewer jouw stappen.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git add src/header.php', 'git commit -m "Voeg winkelwagen-teller toe (#14)"'], noot: 'PhpStorm doet add en commit in één keer, met de vinkjes.' },
+              vraag: { q: 'Je hebt zojuist gecommit. Waar staat die commit nu?', opties: ['Alleen op jouw computer', 'Op GitHub', 'In main op GitHub'], goed: 0, uitleg: 'Een commit is lokaal. Pas na een push (Stap 4) staat hij op GitHub.' },
+              extra: [{ titel: 'Let op: nieuwe bestanden', regels: [
+                'Een nieuw bestand wordt niet vanzelf meegenomen. In PhpStorm staat het onder Unversioned Files en moet je het zelf aanvinken. In VS Code heeft het de letter U en moet je het stagen.',
+                'Vergeet je dit? Dan werkt de feature bij jou, maar ontbreekt het bestand in de PR.',
+                'Commit nooit .env, .idea of vendor. Zie het .gitignore-blok bij Team.'
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: Commit openen', uitleg: `Druk op ${K('⌘ + K', 'Ctrl + K')} of klik links op het Commit-icoon.`, branchLabel: 'feature/14-winkelwagen', toetsen: K(['⌘', 'K'], ['Ctrl', 'K']), doel: 'ps-commit-tab', elementen: [
+                    { id: 'ps-commit-tab', tekst: 'Commit', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'Bestanden kiezen', uitleg: 'Vink alleen de bestanden aan die bij deze feature horen. Nieuwe bestanden staan onder Unversioned Files.', branchLabel: 'feature/14-winkelwagen', doel: 'ps-check-file', elementen: [
+                    { id: 'ps-check-file', tekst: '☑ src/header.php', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'Commit-boodschap', uitleg: 'Schrijf wat je gedaan hebt (niet "update" of "fix") en klik op Commit.', branchLabel: 'feature/14-winkelwagen', doel: 'ps-do-commit', elementen: [
+                    { id: 'ps-msg', tekst: 'Voeg winkelwagen-teller toe (#14)', pos: 'dialoog-midden', veld: true },
+                    { id: 'ps-do-commit', tekst: 'Commit', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'Lokaal vastgelegd', uitleg: 'De commit staat op jouw branch, nog niet op GitHub.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Commit lokaal opgeslagen' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: Source Control', uitleg: `Open Source Control in de zijbalk (${K('⌃ + ⇧ + G', 'Ctrl + Shift + G')}).`, branchLabel: 'feature/14-winkelwagen', toetsen: K(['⌃', '⇧', 'G'], ['Ctrl', 'Shift', 'G']), doel: 'vsc-scm', elementen: [
+                    { id: 'vsc-scm', tekst: 'Source Control (1 wijziging)', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'Bestand stagen', uitleg: 'Klik op het + achter het bestand (Stage Changes). Nieuwe bestanden hebben de letter U.', branchLabel: 'feature/14-winkelwagen', doel: 'vsc-stage', elementen: [
+                    { id: 'vsc-stage', tekst: 'src/header.php   [ + ]', pos: 'dialoog-midden' }
+                  ]},
+                  { app: 'vsc', locatie: 'Commit maken', uitleg: 'Typ een duidelijke boodschap in het vak en klik op Commit.', branchLabel: 'feature/14-winkelwagen', doel: 'vsc-commit-btn', elementen: [
+                    { id: 'vsc-msg', tekst: 'Voeg winkelwagen-teller toe (#14)', pos: 'boven-midden', veld: true },
+                    { id: 'vsc-commit-btn', tekst: '✓ Commit', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'vsc', locatie: 'Lokaal vastgelegd', uitleg: 'Je wijziging zit in je lokale Git-geschiedenis.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Commit lokaal opgeslagen' }
+                ],
+                cli: [
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Bekijk welke bestanden gewijzigd zijn.', cmd: 'git status -s', output: [' M src/header.php', '?? src/cart.php'] },
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Zet de bestanden klaar voor de commit (stagen).', cmd: 'git add src/header.php src/cart.php', output: [] },
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Leg de commit vast met een duidelijke boodschap (-m).', cmd: 'git commit -m "Voeg winkelwagen-teller toe (#14)"', output: ['[feature/14-winkelwagen 8a4f21c] Voeg winkelwagen-teller toe (#14)', ' 2 files changed, 24 insertions(+)'], resultaat: 'Commit lokaal opgeslagen' }
+                ]
+              }
+            },
+            {
+              nr: '4', fase: 'cyclus', naam: 'Push', rol: 'Jij (bouwer)',
+              frequentie: 'Als je klaar bent voor feedback, en altijd vóór je stopt',
+              zin: 'Stuur je commits naar GitHub.',
+              wat: 'Push stuurt je commits naar GitHub. Daar staat je branch nu ook (in de terminal heet die origin/feature/14-winkelwagen).',
+              waarom: isImac ? 'Zonder push kan niemand je code reviewen. Op een school-iMac is niet-gepushte code na de reset weg.' : 'Zonder push kan niemand je code reviewen, en heb je geen reservekopie.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git push -u origin feature/14-winkelwagen'], noot: 'Alleen de eerste keer heb je -u origin nodig. Daarna werkt git push.' },
+              vraag: { q: 'Na je push: wat kunnen je teamgenoten nu zien?', opties: ['Niets, ze moeten wachten tot de merge', 'Jouw branch en commits op GitHub', 'Een aangepaste main'], goed: 1, uitleg: 'Je branch staat nu op GitHub. main is pas aangepast na de merge in Stap 7.' },
+              extra: [{ titel: 'Foutmeldingen bij push', tabel: [
+                ['GH006: Protected branch update failed', 'Je pusht naar main. Dat mag niet. Zie Eerste hulp, "al gecommit op main".'],
+                ['rejected … (fetch first)', 'Er staat al iets anders op die branch op GitHub. Zie Eerste hulp, "push geweigerd".']
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: Push openen', uitleg: `Druk op ${K('⌘ + ⇧ + K', 'Ctrl + Shift + K')}. Zonder sneltoets: hoofdmenu Git ▸ Push…`, branchLabel: 'feature/14-winkelwagen', toetsen: K(['⌘', '⇧', 'K'], ['Ctrl', 'Shift', 'K']), doel: 'ps-push-open', elementen: [
+                    { id: 'ps-push-open', tekst: 'Git ▸ Push…', pos: 'linksboven' }
+                  ]},
+                  { app: 'ps', locatie: 'Push-venster', uitleg: 'Controleer dat je feature-branch gepusht wordt, en klik op Push.', branchLabel: 'feature/14-winkelwagen', doel: 'ps-push-btn', elementen: [
+                    { id: 'ps-push-info', tekst: 'feature/14-winkelwagen → origin : feature/14-winkelwagen (1 commit)', pos: 'dialoog-midden' },
+                    { id: 'ps-push-btn', tekst: 'Push', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'Geüpload', uitleg: 'Je branch en commits staan nu op GitHub.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Branch staat op GitHub' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: Source Control', uitleg: 'Klik op Publish Branch (de eerste keer dat je deze branch pusht). Daarna heet de knop Sync Changes.', branchLabel: 'feature/14-winkelwagen', doel: 'vsc-pub', elementen: [
+                    { id: 'vsc-pub', tekst: '↑ Publish Branch', pos: 'dialoog-midden', stijl: 'primair' }
+                  ]},
+                  { app: 'vsc', locatie: 'Geüpload', uitleg: 'Je branch staat nu op GitHub en is gekoppeld aan origin.', branchLabel: 'feature/14-winkelwagen', resultaat: 'Branch staat op GitHub' }
+                ],
+                cli: [
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Push je branch. Met -u origin onthoudt Git de koppeling.', cmd: 'git push -u origin feature/14-winkelwagen', output: ["remote: Create a pull request for 'feature/14-winkelwagen' on GitHub by visiting:", 'remote:   https://github.com/glr-csd/webshop-team3/pull/new/feature/14-winkelwagen', 'To https://github.com/glr-csd/webshop-team3.git', ' * [new branch]      feature/14-winkelwagen -> feature/14-winkelwagen', "branch 'feature/14-winkelwagen' set up to track 'origin/feature/14-winkelwagen'."], resultaat: 'Branch staat op GitHub' }
+                ]
+              }
+            },
+            {
+              nr: '5', fase: 'cyclus', naam: 'Pull Request', rol: 'Jij (bouwer) op GitHub.com',
+              frequentie: 'Als je feature af en getest is',
+              zin: 'Vraag op GitHub of een teamgenoot jouw branch wil nakijken en opnemen in main.',
+              wat: 'Je maakt een Pull Request (PR) van jouw branch naar main. Je zet Closes #14 in de beschrijving en kiest een teamgenoot als Reviewer. Is het werk nog niet af? Kies dan Create draft pull request.',
+              waarom: 'Door de ruleset mag er niets naar main zonder een goedgekeurde PR. Closes #14 sluit het Issue na de merge.',
+              anker: { label: 'Dit gebeurt op GitHub, niet in Git', lines: ['gh pr create --fill'], noot: 'Optioneel, als GitHub CLI geïnstalleerd is.' }, ankerOokCli: true,
+              vraag: { q: 'Wat zet je in de PR-beschrijving om Issue #14 automatisch te sluiten?', opties: ['Closes #14', 'Issue 14 klaar', '#14!'], goed: 0, uitleg: 'GitHub herkent woorden als Closes, Fixes en Resolves, gevolgd door het Issue-nummer.' },
+              extra: [{ titel: 'De melding Compare & pull request is weg', regels: [
+                'Die melding staat maar kort op GitHub. Ga dan naar het tabblad Pull requests ▸ New pull request.',
+                'Kies bij base: main en bij compare: jouw branch. Je ziet dan de knop Create pull request.',
+                'base is waar het naartoe gaat (main). compare is jouw branch.'
+              ] }],
+              varianten: {
+                gh: [
+                  { app: 'gh', locatie: 'GitHub.com: melding na je push', uitleg: 'Open jullie repository op GitHub en klik op de gele melding op Compare & pull request.', doel: 'gh-pr-start', elementen: [
+                    { id: 'gh-pr-start', tekst: 'Compare & pull request', pos: 'rechtsboven', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Pull Request invullen', uitleg: 'Geef de PR een duidelijke titel en zet Closes #14 in de beschrijving. Controleer dat base main is en compare jouw branch.', doel: 'gh-pr-desc', elementen: [
+                    { id: 'gh-pr-branches', tekst: 'base: main  ←  compare: feature/14-winkelwagen', pos: 'linksboven' },
+                    { id: 'gh-pr-desc', tekst: 'Titel: Winkelwagen-teller (#14)', pos: 'dialoog-midden', veld: true },
+                    { id: 'gh-pr-desc2', tekst: 'Beschrijving: Closes #14', pos: 'dialoog-midden', veld: true }
+                  ]},
+                  { app: 'gh', locatie: 'Reviewer kiezen en aanmaken', uitleg: 'Kies rechts bij Reviewers een teamgenoot en klik op Create pull request.', doel: 'gh-pr-create', elementen: [
+                    { id: 'gh-pr-rev', tekst: 'Reviewers ⚙ : teamgenoot gekozen', pos: 'rechtsboven' },
+                    { id: 'gh-pr-create', tekst: 'Create pull request', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'PR staat open', uitleg: 'Stuur de PR-link naar je reviewer. Mergen kan pas na een approval.', resultaat: 'Pull Request geopend en gekoppeld aan Issue #14' }
+                ]
+              }
+            },
+            {
+              nr: '6', fase: 'cyclus', naam: 'Code Review', rol: 'Reviewer (teamgenoot) op GitHub.com',
+              frequentie: 'Voor elke PR van een teamgenoot',
+              heeftReviewWissel: true,
+              zin: 'Een teamgenoot leest en test jouw wijzigingen voordat ze in main mogen.',
+              wat: 'De reviewer opent Files changed, controleert of de code leesbaar is en werkt, en kiest Approve of Request changes.',
+              waarom: 'Vier ogen zien meer dan twee, en iedereen leert de hele codebase kennen.',
+              anker: { label: 'Lokaal meetesten als reviewer', lines: ['git fetch', 'git switch feature/14-winkelwagen'], noot: 'Heb je zelf nog niet-gecommit werk? Commit dat eerst. Terug naar je eigen werk: git switch main. Alternatief met GitHub CLI: gh pr checkout 14.' }, ankerOokCli: true,
+              extra: [
+                { titel: 'Reviewer: waar let je op?', regels: [
+                  'Werkt het? Test de branch lokaal, lees niet alleen de code.',
+                  'Is de code leesbaar (namen, structuur) en zit er geen rommel in (var_dump, uitgecommentarieerde code, .env)?',
+                  'Schrijf in je review wat je gecontroleerd hebt, wat goed is en wat beter kan. "LGTM" is niet genoeg.',
+                  'Een losse opmerking bij een regel is nog geen review. Rond altijd af met Review changes ▸ Submit review.'
+                ] },
+                { titel: 'Bouwer: na Request changes', regels: [
+                  'Pas de code aan op dezelfde branch, doe Stap 3 (Commit) en Stap 4 (Push). De PR werkt zichzelf bij.',
+                  'Klik daarna op het pijltjes-icoon naast de naam van de reviewer (Re-request review).',
+                  'Is de reviewer er niet? Vraag een andere teamgenoot. Een Changes requested van een afwezige reviewer moet een beheerder weghalen.'
+                ] }
+              ],
+              varianten: {
+                gh_approve: [
+                  { app: 'gh', locatie: 'GitHub.com: PR (reviewer)', uitleg: 'Open het tabblad Files changed om de nieuwe code te lezen.', doel: 'gh-files', elementen: [
+                    { id: 'gh-files', tekst: 'Files changed (1)', pos: 'linksboven' }
+                  ]},
+                  { app: 'gh', locatie: 'Beoordeling starten', uitleg: 'Code gelezen en getest? Klik rechtsboven op Review changes.', doel: 'gh-rev-btn', elementen: [
+                    { id: 'gh-diff', tekst: '+ <span class="teller">3</span>', pos: 'dialoog-midden', veld: true },
+                    { id: 'gh-rev-btn', tekst: 'Review changes ▾', pos: 'rechtsboven', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Goedkeuren', uitleg: 'Schrijf wat je gecontroleerd hebt, kies Approve en klik op Submit review.', doel: 'gh-submit-app', elementen: [
+                    { id: 'gh-opt-app', tekst: '◉ Approve: "Getest, teller klopt ook op mobiel"', pos: 'dialoog-midden' },
+                    { id: 'gh-submit-app', tekst: 'Submit review', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Goedgekeurd', uitleg: 'De vereiste approval is binnen. De bouwer kan nu mergen.', resultaat: '1 approval binnen: klaar om te mergen' }
+                ],
+                gh_changes: [
+                  { app: 'gh', locatie: 'GitHub.com: verbeterpunt gevonden', uitleg: 'Zie je iets wat beter kan? Klik in Files changed op het + vóór die regel.', doel: 'gh-line-plus', elementen: [
+                    { id: 'gh-line-plus', tekst: '[+] Regel 24: var_dump($aantal);', pos: 'dialoog-midden', stijl: 'waarschuwing' }
+                  ]},
+                  { app: 'gh', locatie: 'Request changes indienen', uitleg: 'Leg uit wat er mis is. Kies bij Review changes voor Request changes en klik op Submit review.', doel: 'gh-req-btn', elementen: [
+                    { id: 'gh-req-txt', tekst: '◉ Request changes: "Haal de var_dump op regel 24 weg"', pos: 'dialoog-midden' },
+                    { id: 'gh-req-btn', tekst: 'Submit review (blokkeert merge)', pos: 'dialoog-actie', stijl: 'waarschuwing' }
+                  ]},
+                  { app: 'gh', locatie: 'De bouwer herstelt', uitleg: 'De bouwer past de code aan op dezelfde branch en doet Stap 3 (Commit) en Stap 4 (Push). De PR werkt zichzelf bij. Daarna klikt de bouwer op Re-request review.', doel: 'gh-repush', elementen: [
+                    { id: 'gh-repush', tekst: 'Bouwer: aanpassen ▸ Commit ▸ Push ▸ Re-request review', pos: 'dialoog-midden', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Opnieuw goedgekeurd', uitleg: 'De reviewer kijkt opnieuw en kiest Approve.', resultaat: 'Feedback verwerkt en goedgekeurd' }
+                ]
+              }
+            },
+            {
+              nr: '7', fase: 'cyclus', naam: 'Merge', rol: 'Jij (bouwer) op GitHub.com',
+              frequentie: 'Direct nadat de PR goedgekeurd is en geen conflicten heeft',
+              zin: 'Voeg je goedgekeurde branch samen met main op GitHub en ruim de branch op.',
+              wat: 'Merge voegt jouw branch samen met main op GitHub. Alle commits blijven zichtbaar in de geschiedenis. Daarna verwijder je op GitHub de branch (Delete branch). Je commits blijven bewaard in main.',
+              waarom: 'Je werk is nu onderdeel van het groepsproduct, en Issue #14 sluit zichzelf. Let op: jouw eigen computer weet dit nog niet.',
+              anker: { label: 'Dit gebeurt op GitHub, niet in Git', lines: [], noot: 'Zo blijven de regels en de PR-geschiedenis zichtbaar.' }, ankerOokCli: true, ankerGeenCode: true,
+              vraag: { q: 'Je hebt gemerged. Wat is nu nog niet bijgewerkt?', opties: ['main op GitHub', 'Jouw lokale main', 'Het Issue'], goed: 1, uitleg: 'Op GitHub is alles klaar. Jouw computer haalt pas iets op met Stap 9 (Pull).' },
+              extra: [{ titel: 'De Merge-knop is grijs of er staat een waarschuwing', tabel: [
+                ['Review required / At least 1 approving review is required', 'Vraag een teamgenoot om een review.'],
+                ['Changes requested', 'Verwerk de feedback, push, en klik op Re-request review.'],
+                ['This branch has conflicts that must be resolved', 'Zie Eerste hulp, "merge conflict".'],
+                ['All comments must be resolved', 'Klik bij elke opmerking op Resolve conversation, als het opgelost is.'],
+                ['Reviewer is er niet', 'Vraag een andere teamgenoot of je docent.']
+              ] }],
+              varianten: {
+                gh: [
+                  { app: 'gh', locatie: 'GitHub.com: onderaan de PR', uitleg: 'Staat alles op groen? Klik op Merge pull request. In onze repository bestaat alleen deze mergemethode.', doel: 'gh-merge', elementen: [
+                    { id: 'gh-checks', tekst: '✓ Changes approved   ✓ No conflicts with base branch', pos: 'linksboven' },
+                    { id: 'gh-merge', tekst: 'Merge pull request', pos: 'dialoog-midden', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Merge bevestigen', uitleg: 'Klik op Confirm merge.', doel: 'gh-confirm', elementen: [
+                    { id: 'gh-confirm', tekst: 'Confirm merge', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'Branch opruimen', uitleg: 'De status is nu Merged (paars). Klik op Delete branch. Staat er al "branch deleted"? Dan doet GitHub dit automatisch.', doel: 'gh-del-br', elementen: [
+                    { id: 'gh-merged-pill', tekst: 'Merged: Issue #14 gesloten', pos: 'linksboven', stijl: 'paars' },
+                    { id: 'gh-del-br', tekst: 'Delete branch', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'gh', locatie: 'main op GitHub is bijgewerkt', uitleg: 'Op GitHub zit je werk in main. Nu nog twee korte stappen (8 en 9) op je eigen computer.', resultaat: 'Gemerged in main op GitHub' }
+                ]
+              }
+            },
+            {
+              nr: '8', fase: 'cyclus', naam: 'Switch naar main', rol: 'Jij (bouwer)',
+              frequentie: 'Direct na de merge',
+              zin: 'Ga op jouw computer terug van je feature-branch naar main.',
+              wat: 'Met switch (in PhpStorm heet dit Checkout) wissel je lokaal terug naar main.',
+              waarom: 'Vergeet je dit, dan maak je je volgende branch vanaf je oude feature-branch in plaats van vanaf main.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git switch main'], noot: 'Je lokale main is nu nog oud. Git weet pas wat er op GitHub veranderd is na Stap 9.' },
+              extra: [{ titel: 'Waarom staat er "up to date"?', regels: [
+                'Git kijkt niet live op GitHub. Het vergelijkt je main met de laatste keer dat je iets ophaalde.',
+                'Na de merge is jouw main dus oud, ook als Git "up to date" zegt. Doe daarom altijd Stap 9.'
+              ] }],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: branch-widget', uitleg: 'Klik linksboven op de naam van je feature-branch.', branchLabel: 'feature/14-winkelwagen', doel: 'ps-old-br', elementen: [
+                    { id: 'ps-old-br', tekst: '⎇ feature/14-winkelwagen ▾', pos: 'linksboven' }
+                  ]},
+                  { app: 'ps', locatie: 'Branch-menu', uitleg: 'Klik onder Local op main en kies Checkout.', branchLabel: 'feature/14-winkelwagen', doel: 'ps-co-main', elementen: [
+                    { id: 'ps-main-item', tekst: 'Local ▸ main', pos: 'dialoog-links' },
+                    { id: 'ps-co-main', tekst: 'Checkout', pos: 'dialoog-links' }
+                  ]},
+                  { app: 'ps', locatie: 'Terug op main', uitleg: 'Je zit lokaal weer op main. Doe nu meteen Stap 9 (Pull).', branchLabel: 'main', resultaat: 'Lokaal teruggeschakeld naar main' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: statusbalk', uitleg: 'Klik linksonder op de naam van je feature-branch.', branchLabel: 'feature/14-winkelwagen', doel: 'vsc-old-br', elementen: [
+                    { id: 'vsc-old-br', tekst: '⎇ feature/14-winkelwagen', pos: 'status-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'Branch kiezen', uitleg: 'Klik in de lijst op main.', branchLabel: 'feature/14-winkelwagen', doel: 'vsc-pick-main', elementen: [
+                    { id: 'vsc-pick-main', tekst: '⎇ main', pos: 'boven-midden' }
+                  ]},
+                  { app: 'vsc', locatie: 'Terug op main', uitleg: 'Je zit lokaal op main. Doe nu meteen Stap 9 (Pull).', branchLabel: 'main', resultaat: 'Lokaal teruggeschakeld naar main' }
+                ],
+                cli: [
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Schakel terug naar main.', cmd: 'git switch main', output: ["Switched to branch 'main'", "Your branch is up to date with 'origin/main'."], resultaat: 'Lokaal teruggeschakeld naar main' }
+                ]
+              }
+            },
+            {
+              nr: '9', fase: 'cyclus', naam: 'Pull', rol: 'Jij (bouwer)',
+              frequentie: 'Na elke merge, en altijd vóór een nieuwe branch',
+              zin: 'Haal de bijgewerkte main van GitHub naar jouw computer.',
+              wat: 'Pull haalt alle nieuwe merges op (die van jou en van je teamgenoten) en zet ze in je lokale main.',
+              waarom: 'Pas na een pull is jouw main weer gelijk aan main op GitHub. Zo begint je volgende branch bij de nieuwste code en krijg je minder merge-conflicten.',
+              anker: { label: 'Zo ziet dit in de terminal eruit', lines: ['git pull'] },
+              vraag: { q: 'Waarom pull je voordat je een nieuwe branch maakt?', opties: ['GitHub eist dat', 'Zodat je nieuwe branch begint bij de nieuwste main', 'Om je oude branch te verwijderen'], goed: 1, uitleg: 'Je nieuwe branch begint op de plek waar je main nu staat. Zo mis je het werk van je teamgenoten niet.' },
+              extra: [
+                { titel: 'Oude branch opruimen (aanbevolen)', regels: [
+                  'Je oude branch staat nog op je computer. Verwijder hem nu hij gemerged is.',
+                  'PhpStorm: branch-widget, rechtsklik op de branch ▸ Delete. VS Code en terminal: git branch -d feature/14-winkelwagen',
+                  'Terminal: git fetch --prune ruimt ook de verwijderde branches van GitHub op.'
+                ] },
+                { titel: 'Foutmeldingen bij pull', tabel: [
+                  ['Need to specify how to reconcile divergent branches', 'Je main wijkt af van GitHub: iemand heeft op main gecommit. Zie Eerste hulp, "al gecommit op main".'],
+                  ['no such ref was fetched', 'Je zit nog op je oude, verwijderde branch. Doe eerst Stap 8.']
+                ] }
+              ],
+              varianten: {
+                ps: [
+                  { app: 'ps', locatie: 'PhpStorm: Update Project', uitleg: `Druk op ${K('⌘ + T', 'Ctrl + T')} (Update Project). Zonder sneltoets: hoofdmenu Git ▸ Update Project…`, branchLabel: 'main', toetsen: K(['⌘', 'T'], ['Ctrl', 'T']), doel: 'ps-pull-menu', elementen: [
+                    { id: 'ps-pull-menu', tekst: 'Git ▸ Update Project…', pos: 'linksboven' }
+                  ]},
+                  { app: 'ps', locatie: 'Update Project', uitleg: 'De eerste keer vraagt PhpStorm hoe: kies Merge en klik op OK.', branchLabel: 'main', doel: 'ps-pull-btn', elementen: [
+                    { id: 'ps-pull-src', tekst: '◉ Merge incoming changes into the current branch', pos: 'dialoog-midden' },
+                    { id: 'ps-pull-btn', tekst: 'OK', pos: 'dialoog-actie', stijl: 'primair' }
+                  ]},
+                  { app: 'ps', locatie: 'Bijgewerkt', uitleg: 'Je lokale main bevat nu het nieuwste groepswerk. Je kunt naar Stap 2.', branchLabel: 'main', resultaat: 'Lokale main is bijgewerkt' }
+                ],
+                vsc: [
+                  { app: 'vsc', locatie: 'VS Code: synchroniseren', uitleg: 'Klik linksonder op het synchronisatie-icoon naast main (Sync Changes). Of kies in Source Control ⋯ ▸ Pull.', branchLabel: 'main', doel: 'vsc-pull', elementen: [
+                    { id: 'vsc-pull', tekst: '↻ main  0↑ 1↓', pos: 'status-links' }
+                  ]},
+                  { app: 'vsc', locatie: 'Bijgewerkt', uitleg: 'Alle gemergede commits van het team staan nu op je computer.', branchLabel: 'main', resultaat: 'Lokale main is bijgewerkt' }
+                ],
+                cli: [
+                  { app: 'cli', locatie: 'Terminal', uitleg: 'Haal de nieuwe commits van GitHub binnen.', cmd: 'git pull', output: ['Updating 4d12a9b..9f31c0e', 'Fast-forward', ' src/header.php | 14 ++++++++++++++', ' 1 file changed, 14 insertions(+)'], resultaat: 'Lokale main is bijgewerkt' }
+                ]
+              },
+              uitlegTerm: 'Fast-forward: je main schuift gewoon door naar de nieuwste versie. Er hoeft niets samengevoegd te worden.'
+            }
+          ];
+        };
+
+        // ============================================================================
+        // 3. EERSTE HULP
+        // ============================================================================
+        const maakHulpData = () => {
+          const alle = (arr) => ({ ps: arr, vsc: arr, cli: arr });
+          return [
+            {
+              titel: '1. Nieuwe dag, lege map: hoe ga ik verder met mijn branch van gisteren?',
+              probleem: 'Na de reset is je map weg. Alleen wat je gepusht hebt, staat nog op GitHub. Wat je niet gepusht hebt, is weg. Maak dus niet opnieuw een branch (Stap 2), maar haal je bestaande branch op.',
+              stappen: {
+                ps: ['Doe Stap 0 en Stap 1 (Clone).', 'Klik linksboven op de branchnaam main.', 'Zoek onder Remote de branch origin/feature/jouw-branch, klik erop en kies Checkout.'],
+                vsc: ['Doe Stap 0 en Stap 1 (Clone).', 'Klik linksonder op main.', 'Kies origin/feature/jouw-branch. VS Code maakt zelf de lokale branch aan.'],
+                cli: ['Doe Stap 0 en Stap 1 (git clone en cd).', 'Bekijk de branches op GitHub met: git branch -r', 'Schakel over met: git switch feature/jouw-branch', 'Foutmelding "invalid reference"? Controleer de naam. Meerdere remotes? Gebruik: git switch -c feature/jouw-branch --track origin/feature/jouw-branch']
+              }
+            },
+            {
+              titel: '2. Merge conflict: "This branch has conflicts that must be resolved"',
+              melding: 'This branch has conflicts that must be resolved   (op de compare-pagina: Can\'t automatically merge)',
+              probleem: 'Een teamgenoot heeft dezelfde regels in hetzelfde bestand aangepast en is eerder gemerged. Git weet niet welke versie klopt. Jij lost dat lokaal op, op je eigen feature-branch. Commit eerst al je werk.',
+              stappen: {
+                ps: [
+                  'Zit je op je feature-branch en heb je alles gecommit? Klik op Git ▸ Fetch.',
+                  'Klik op de branch-widget, kies onder Remote ▸ origin/main ▸ Merge \'origin/main\' into \'feature/…\'.',
+                  'PhpStorm meldt Conflicts. Kies Merge… In het scherm met drie kolommen staat links jouw versie, rechts de versie uit main en in het midden het resultaat. Kies per verschil met >> of << wat blijft en klik op Apply.',
+                  'Test of je pagina nog werkt. Kijk of PhpStorm de samenvoeging heeft gecommit. Push daarna (Stap 4). De PR is weer conflictvrij.'
+                ],
+                vsc: [
+                  'Commit eerst al je werk. Klik in Source Control op ⋯ ▸ Fetch.',
+                  'Kies ⋯ ▸ Branch ▸ Merge Branch… en selecteer origin/main.',
+                  'Open de bestanden onder Merge Changes en klik op Resolve in Merge Editor. Hier is Current jouw branch en Incoming de main. Kies per verschil en klik op Complete Merge.',
+                  'Stage en commit het resultaat, en klik op Sync Changes. De PR is weer conflictvrij.'
+                ],
+                cli: [
+                  'Commit eerst al je werk. Haal daarna main op en voeg hem samen met je branch: git fetch en dan git merge origin/main',
+                  'Met git status zie je welke bestanden "both modified" zijn. Open ze in je editor, kies de juiste code en verwijder de regels met <<<<<<<, ======= en >>>>>>>.',
+                  'Test je pagina. Rond af met: git add src/bestand.php (het echte pad, niet <bestand>), dan git commit --no-edit en tot slot git push',
+                  'Vast? Met git merge --abort ben je terug bij af.'
+                ]
+              },
+              noot: 'Een klein conflict kun je ook op GitHub zelf oplossen met de knop Resolve conflicts bij de PR.'
+            },
+            {
+              titel: '3. Ik heb op main gewerkt en nog niets gecommit',
+              probleem: 'Je hebt bestanden aangepast terwijl je op main stond. Heb je nog niet gecommit? Dan gaan die wijzigingen gewoon mee naar een nieuwe branch.',
+              stappen: {
+                ps: ['Commit niets. Klik op de branch-widget ▸ + New Branch…', 'Geef de branch een naam (bijvoorbeeld feature/15-footer) en klik op Create. Je wijzigingen gaan mee en main blijft schoon.'],
+                vsc: ['Commit niets. Klik linksonder op main en kies + Create new branch…', 'Typ de naam en druk op Enter. Je wijzigingen gaan mee.'],
+                cli: ['Voer meteen uit: git switch -c feature/15-footer', 'Je wijzigingen gaan mee. Daarna kun je git add en git commit doen.']
+              }
+            },
+            {
+              titel: '4. Ik heb al gecommit op main',
+              melding: 'remote: error: GH006: Protected branch update failed for refs/heads/main.',
+              probleem: 'Je commit op main is niet kwijt. Je zet hem op een nieuwe branch en zet daarna je lokale main terug naar de main van GitHub. Die foutmelding krijg je pas als je gepusht hebt. Gebruik dit ook als je het eerder doorhebt.',
+              stappen: {
+                ps: [
+                  'Maak nu een nieuwe branch vanaf waar je staat: branch-widget ▸ + New Branch… (bijvoorbeeld feature/15-footer). Je commit gaat mee.',
+                  `Open de Terminal in PhpStorm (${K('⌥ + F12', 'Alt + F12')}) en voer uit: git fetch`,
+                  'Zet je lokale main terug: git branch -f main origin/main. Je werk blijft veilig op je nieuwe branch.',
+                  'Controleer met git log --oneline dat je commit op je nieuwe branch staat. Ga verder bij Stap 4 (Push).'
+                ],
+                vsc: [
+                  'Maak nu een nieuwe branch vanaf waar je staat: klik linksonder op main ▸ + Create new branch… Je commit gaat mee.',
+                  `Open de terminal in VS Code (${K('⌃ + `', 'Ctrl + `')}) en voer uit: git fetch`,
+                  'Zet je lokale main terug: git branch -f main origin/main. Je werk blijft veilig op je nieuwe branch.',
+                  'Controleer met git log --oneline dat je commit op je nieuwe branch staat. Ga verder bij Stap 4 (Push).'
+                ],
+                cli: [
+                  'Maak een nieuwe branch vanaf waar je staat: git switch -c feature/15-footer. Je commit gaat mee.',
+                  'Haal de nieuwste stand van GitHub op: git fetch',
+                  'Zet je lokale main terug: git branch -f main origin/main. Je werk blijft veilig op je nieuwe branch.',
+                  'Controleer met git log --oneline. Ga verder bij Stap 4 (Push).'
+                ]
+              }
+            },
+            {
+              titel: '5. Foutmelding bij inloggen, commit of push (naam, e-mail, wachtwoord)',
+              melding: 'Author identity unknown   |   Support for password authentication was removed   |   GH007: Your push would publish a private email address',
+              probleem: 'Dit gaat over je instellingen uit Stap 0.',
+              stappen: alle([
+                'Author identity unknown: stel je naam en e-mailadres in (git config --global user.name en user.email, zie Stap 0). Maak daarna de commit opnieuw.',
+                'Support for password authentication was removed: een wachtwoord werkt niet meer. Log in via de browser in PhpStorm of VS Code, of gebruik een Personal Access Token.',
+                'GH007: je gebruikt je echte e-mailadres. Zet het noreply-adres in user.email (GitHub ▸ Settings ▸ Emails). Commits die al gemaakt zijn, behouden het oude adres. Vraag je docent om hulp.'
+              ])
+            },
+            {
+              titel: '6. Mijn push wordt geweigerd op mijn eigen branch',
+              melding: '! [rejected] feature/14-winkelwagen -> feature/14-winkelwagen (fetch first)',
+              probleem: 'Er staat iets op GitHub op jouw branch wat jij lokaal niet hebt, bijvoorbeeld een commit van jezelf op een andere computer, of van een teamgenoot.',
+              stappen: {
+                ps: [`Zit je op je feature-branch? Druk op ${K('⌘ + T', 'Ctrl + T')} (Update Project) om de nieuwe commits binnen te halen.`, 'Los eventuele conflicten op (zie "merge conflict").', 'Push opnieuw.'],
+                vsc: ['Klik linksonder op Sync Changes. Dat haalt eerst de nieuwe commits binnen en pusht daarna.', 'Los eventuele conflicten op (zie "merge conflict").'],
+                cli: ['Voer uit: git pull', 'Los eventuele conflicten op (zie "merge conflict").', 'Voer uit: git push']
+              }
+            },
+            {
+              titel: '7. Er opent een rare teksteditor (vim) na git commit of git merge',
+              probleem: 'Git vraagt om een boodschap en opent daarvoor vim. Dat werkt anders dan je gewend bent.',
+              stappen: alle([
+                'Bewaar en sluit af: druk op Esc, typ :wq en druk op Enter.',
+                'Annuleren: druk op Esc, typ :q! en druk op Enter.',
+                'Voorkom het: git commit -m "boodschap", of na een merge: git commit --no-edit. Of kies een andere editor: git config --global core.editor nano'
+              ])
+            },
+            {
+              titel: '8. Ik heb een geheim bestand gecommit (.env, wachtwoord, API-sleutel)',
+              probleem: 'Staat het geheim in een commit, dan lees je het nog terug in de geschiedenis. In een publieke repository kopiëren bots het binnen minuten.',
+              stappen: alle([
+                'Meld het meteen aan je docent.',
+                'Maak het wachtwoord of de sleutel ongeldig en maak een nieuwe. Alleen het bestand verwijderen is niet genoeg.',
+                'Zet het bestand in .gitignore en haal het uit Git: git rm --cached .env. Commit en push daarna.'
+              ])
+            }
+          ];
+        };
+
+        // ============================================================================
+        // 4. SIMULATOR
+        // ============================================================================
+        let stapControllers = [];
+        let zichtbareStapNr = null;
+        let observer = null;
+        const ratios = new Map();
+
+        const geefSubStappen = (stap) => {
+          if (stap.heeftReviewWissel) return staat.reviewScenario === 'changes' ? stap.varianten.gh_changes : stap.varianten.gh_approve;
+          return stap.varianten[staat.tool] || stap.varianten.gh;
+        };
+
+        const posKlasse = {
+          'linksboven': 'self-start', 'rechtsboven': 'self-end', 'boven-midden': 'self-stretch',
+          'dialoog-links': 'self-start', 'dialoog-midden': 'self-stretch', 'dialoog-actie': 'self-end',
+          'status-links': 'self-start mt-auto'
+        };
+
+        const elementKleur = (app, el) => {
+          const rand = el.subtiel ? 'border-dashed' : '';
+          if (el.stijl === 'primair') return `bg-emerald-700 text-white border-emerald-300 font-bold ${rand}`;
+          if (el.stijl === 'waarschuwing') return `bg-amber-700 text-white border-amber-300 font-bold ${rand}`;
+          if (el.stijl === 'paars') return `bg-purple-700 text-white border-purple-300 font-bold ${rand}`;
+          if (el.veld) return (app === 'gh' ? 'bg-slate-50 text-slate-900 border-slate-500' : 'bg-slate-950 text-slate-100 border-slate-400') + ` font-mono text-xs ${rand}`;
+          return (app === 'gh' ? 'bg-white text-slate-900 border-slate-500' : 'bg-slate-700 text-slate-100 border-slate-400') + ` font-semibold ${rand}`;
+        };
+
+        const winMap = (m) => ({ '~': 'C:\\Users\\student', '~/Projects': 'C:\\Users\\student\\Projects', 'webshop-team3': 'C:\\Users\\student\\Projects\\webshop-team3' }[m] || m);
+        const promptHtml = (map) => staat.os === 'mac'
+          ? `<span class="text-emerald-300 font-bold">student@glr</span> <span class="text-sky-300">${E(map)}</span> <span class="text-slate-300">%</span>`
+          : `<span class="text-sky-300">PS ${E(winMap(map))}&gt;</span>`;
+
+        const normaliseer = (s) => String(s).trim().replace(/\s+/g, ' ');
+        const cmdKlopt = (invoer, cmd) => {
+          const a = normaliseer(invoer), b = normaliseer(cmd);
+          if (a === b) return true;
+          const basis = normaliseer(cmd.split('"')[0]);
+          return cmd.includes('"') && a.startsWith(basis) && a.length > basis.length;
+        };
+
+        const woordenIn = (t) => String(t).split(/\s+/).length;
+
+        const updateStippen = (ctrl) => {
+          const knoppen = ctrl.dom.stippen.querySelectorAll('button');
+          knoppen.forEach((b, i) => {
+            const actief = i === ctrl.subIndex;
+            b.querySelector('span').className = actief ? 'block w-5 h-2 rounded-full bg-blue-700' : 'block w-2 h-2 rounded-full bg-slate-400';
+            if (actief) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+          });
+        };
+
+        const bouwStippen = (ctrl) => {
+          const lijst = geefSubStappen(ctrl.stap);
+          ctrl.dom.stippen.innerHTML = '';
+          lijst.forEach((_, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'w-6 h-6 grid place-items-center rounded-full';
+            b.setAttribute('aria-label', `Ga naar deelstap ${idx + 1} van ${lijst.length}`);
+            b.innerHTML = '<span></span>';
+            b.addEventListener('click', () => { ctrl.gepauzeerd = true; gaNaar(ctrl, idx, { gebruiker: true }); });
+            ctrl.dom.stippen.appendChild(b);
+          });
+        };
+
+        const gaNaar = (ctrl, idx, opties = {}) => {
+          const lijst = geefSubStappen(ctrl.stap);
+          ctrl.subIndex = Math.max(0, Math.min(lijst.length - 1, idx));
+          ctrl.hint = false; ctrl.cmdOk = false;
+          teken(ctrl, opties);
+        };
+        const volgende = (ctrl, gebruiker) => {
+          const lijst = geefSubStappen(ctrl.stap);
+          if (gebruiker && staat.modus === 'auto') ctrl.gepauzeerd = true;
+          gaNaar(ctrl, ctrl.subIndex + 1 >= lijst.length ? 0 : ctrl.subIndex + 1, { gebruiker });
+        };
+
+        const updateBediening = (ctrl) => {
+          const lijst = geefSubStappen(ctrl.stap);
+          const laatste = ctrl.subIndex === lijst.length - 1;
+          ctrl.dom.teller.textContent = `Deelstap ${ctrl.subIndex + 1} van ${lijst.length}`;
+          ctrl.dom.vorige.disabled = ctrl.subIndex === 0;
+          ctrl.dom.vorige.classList.toggle('opacity-50', ctrl.subIndex === 0);
+          ctrl.dom.volgende.textContent = laatste ? '↺ Opnieuw' : 'Volgende ▶';
+          const pk = ctrl.dom.pauze;
+          if (staat.modus === 'auto') {
+            pk.classList.remove('hidden');
+            pk.textContent = laatste ? '↺ Opnieuw afspelen' : (ctrl.gepauzeerd ? '▶ Afspelen' : '❚❚ Pauze');
+          } else pk.classList.add('hidden');
+        };
+
+        const teken = (ctrl, opties = {}) => {
+          const lijst = geefSubStappen(ctrl.stap);
+          const frame = lijst[ctrl.subIndex];
+          const oefen = staat.modus === 'oefen';
+          const aanwijzen = !oefen;
+          ctrl.frameSinds = Date.now();
+          updateStippen(ctrl);
+          updateBediening(ctrl);
+
+          const meta = {
+            ps: { naam: 'PhpStorm', balk: 'bg-[#1e1f22] text-slate-100 border-slate-600', body: 'bg-[#2b2d30] text-slate-100', badge: 'bg-blue-700 text-white' },
+            vsc: { naam: 'VS Code', balk: 'bg-[#18181b] text-slate-100 border-slate-600', body: 'bg-[#1e1e1e] text-slate-100', badge: 'bg-sky-700 text-white' },
+            cli: { naam: staat.os === 'mac' ? 'Terminal' : 'PowerShell', balk: 'bg-slate-900 text-slate-100 border-slate-600', body: 'bg-[#0c1017] text-slate-100', badge: 'bg-emerald-800 text-white' },
+            gh: { naam: 'GitHub.com', balk: 'bg-slate-100 text-slate-900 border-slate-400', body: 'bg-white text-slate-900', badge: 'bg-slate-900 text-white' }
+          }[frame.app];
+
+          const branchBadge = frame.branchLabel
+            ? `<span class="ml-auto inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded bg-white/10 text-lime-200 border border-white/20 truncate max-w-[55%]">⎇ ${E(frame.branchLabel)}</span>`
+            : '';
+          const titel = `<div class="h-8 px-3 flex items-center gap-2 border-b text-xs font-semibold ${meta.balk}">
+              <span class="flex items-center gap-1.5 mr-1" aria-hidden="true"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${meta.badge}">${meta.naam}</span>
+              <span class="text-[11px] truncate">${E(frame.locatie || '')}</span>${branchBadge}
+            </div>`;
+
+          let binnen = '';
+          if (frame.app === 'cli') {
+            const map = frame.map || 'webshop-team3';
+            const heeftCmd = Boolean(frame.cmd);
+            const toonOutput = !oefen || ctrl.cmdOk;
+            const outputHtml = toonOutput ? (frame.output || []).map(r => `<div class="text-slate-300 text-xs leading-relaxed break-all">${E(r)}</div>`).join('') : '';
+            let regel = '';
+            if (heeftCmd && oefen) {
+              regel = `<form class="cli-form flex items-center gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-500">
+                  <label class="flex items-center gap-2 flex-1 min-w-0"><span class="shrink-0">${promptHtml(map)}</span>
+                  <input type="text" class="cli-input flex-1 min-w-0 bg-transparent text-white outline-none border-b border-slate-500" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Typ het commando" ${ctrl.cmdOk ? 'readonly value="' + E(frame.cmd) + '"' : ''}></label>
+                  <button type="submit" class="shrink-0 text-[11px] font-sans font-bold px-2 py-1 rounded bg-emerald-700 text-white">Uitvoeren ↵</button></form>`;
+            } else if (heeftCmd) {
+              const klik = !frame.resultaat;
+              regel = `<${klik ? 'button type="button"' : 'div'} class="cli-regel w-full text-left p-2.5 rounded-lg bg-slate-900 border border-slate-500 ${klik ? 'actief-doel' : ''} flex flex-wrap items-center justify-between gap-2" ${klik ? 'data-doel="1"' : ''}>
+                  <span class="break-all">${promptHtml(map)} <span class="text-white font-semibold">${E(frame.cmd)}</span></span>
+                  ${klik ? '<span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded bg-orange-700 text-white shrink-0">Klik: uitvoeren ↵</span>' : ''}
+                </${klik ? 'button' : 'div'}>`;
+            }
+            const res = frame.resultaat && (!oefen || ctrl.cmdOk || !heeftCmd) ? `<div class="mt-3 self-center bg-emerald-100 text-emerald-950 border-2 border-emerald-700 rounded-xl px-3.5 py-1.5 font-sans text-xs sm:text-sm font-extrabold">✓ ${E(frame.resultaat)}</div>` : '';
+            binnen = `<div class="p-3 min-h-[200px] flex flex-col gap-2 font-mono text-xs sm:text-sm">${regel}<div class="space-y-1 pl-1">${outputHtml}</div>${res}</div>`;
+          } else {
+            const zijbalk = frame.app === 'ps'
+              ? `<div class="w-7 shrink-0 border-r border-slate-600 bg-[#232528] flex flex-col items-center py-2.5 gap-3 text-[10px] text-slate-300" aria-hidden="true"><span>▤</span><span>✓</span><span>⎇</span></div>`
+              : frame.app === 'vsc'
+              ? `<div class="w-7 shrink-0 border-r border-slate-600 bg-[#18181b] flex flex-col items-center justify-between py-2.5 text-[11px] text-slate-300" aria-hidden="true"><div class="flex flex-col items-center gap-3"><span>▤</span><span class="text-sky-300 font-bold">⎇</span></div><span>⚙</span></div>`
+              : '';
+            const els = (frame.elementen || []).map(el => {
+              const isDoel = frame.doel === el.id;
+              const interactief = isDoel || oefen;
+              const tag = interactief ? 'button type="button"' : 'div';
+              const eind = interactief ? 'button' : 'div';
+              const cls = `${posKlasse[el.pos] || 'self-start'} px-3 py-1.5 rounded-lg border text-xs sm:text-sm text-left break-words max-w-full ${elementKleur(frame.app, el)} ${isDoel && aanwijzen ? 'actief-doel' : ''}`;
+              return `<${tag} class="${cls}" data-el="${E(el.id)}" ${isDoel ? 'data-doel="1"' : ''}>${E(el.tekst)}</${eind}>`;
+            }).join('');
+            const toetsen = frame.toetsen && frame.toetsen.length
+              ? `<div class="self-center flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-500" aria-label="Sneltoets: ${E(frame.toetsen.join(' + '))}" role="group">${frame.toetsen.map(k => `<kbd class="kbd-toets font-mono text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-900 border border-slate-400 rounded-md px-2 py-0.5">${E(k)}</kbd>`).join('<span class="text-slate-300 font-bold text-xs" aria-hidden="true">+</span>')}</div>`
+              : '';
+            const res = frame.resultaat ? `<div class="self-center text-center bg-emerald-100 text-emerald-950 border-2 border-emerald-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold">✓ ${E(frame.resultaat)}</div>` : '';
+            binnen = `<div class="flex min-h-[200px]">${zijbalk}<div class="flex-1 min-w-0 p-3 flex flex-col gap-2">${els}${toetsen}${res}</div></div>`;
+          }
+
+          // Onderschrift: instructie, in hetzelfde kader als het venster
+          const heeftDoel = Boolean(frame.doel) || Boolean(frame.cmd);
+          let onderschrift;
+          if (oefen && heeftDoel) {
+            onderschrift = `<span class="inline-block mr-1.5 px-2 py-0.5 rounded bg-orange-800 text-white text-[11px] font-extrabold uppercase">Oefenen</span>
+              <span class="text-slate-900">${frame.app === 'cli' ? 'Typ het commando dat hier past.' : 'Klik op het onderdeel dat hier de juiste handeling is.'}</span>
+              ${ctrl.hint ? `<span class="block mt-1 font-medium text-slate-900">Hint: ${E(frame.uitleg)}</span>` : '<button type="button" class="hint-knop ml-1 underline font-semibold text-blue-800">Toon hint</button>'}
+              <span class="oefen-fb block mt-1 font-semibold" aria-hidden="true"></span>`;
+          } else {
+            onderschrift = `${staat.modus === 'stap' && frame.doel ? '<span class="inline-block mr-1.5 px-2 py-0.5 rounded bg-orange-800 text-white text-[11px] font-extrabold uppercase">Klik</span>' : ''}<span class="font-medium text-slate-900">${E(frame.uitleg)}</span>`;
+          }
+
+          ctrl.dom.scherm.className = `sim-scherm rounded-xl overflow-hidden border-2 border-slate-500 ${meta.body}`;
+          ctrl.dom.scherm.setAttribute('role', 'group');
+          ctrl.dom.scherm.setAttribute('aria-label', `Voorbeeld in ${meta.naam}, deelstap ${ctrl.subIndex + 1} van ${lijst.length}`);
+          ctrl.dom.scherm.innerHTML = `${titel}${binnen}<div class="border-t border-slate-400 bg-slate-50 text-sm px-3 py-2.5 sim-onderschrift">${onderschrift}</div>`;
+
+          // Gedrag koppelen
+          const fb = (tekst, goed) => {
+            const el = ctrl.dom.scherm.querySelector('.oefen-fb');
+            if (el) { el.textContent = tekst; el.className = `oefen-fb block mt-1 font-semibold ${goed ? 'text-emerald-800' : 'text-red-800'}`; }
+            meld(tekst);
+          };
+          const hintKnop = ctrl.dom.scherm.querySelector('.hint-knop');
+          if (hintKnop) hintKnop.addEventListener('click', () => { ctrl.hint = true; teken(ctrl); ctrl.dom.scherm.querySelector('.sim-onderschrift').scrollIntoView({ block: 'nearest' }); });
+
+          if (frame.app === 'cli') {
+            if (frame.cmd && oefen) {
+              const form = ctrl.dom.scherm.querySelector('.cli-form');
+              const inp = ctrl.dom.scherm.querySelector('.cli-input');
+              form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (ctrl.cmdOk) return;
+                if (cmdKlopt(inp.value, frame.cmd)) {
+                  ctrl.cmdOk = true; teken(ctrl);
+                  const fbEl = ctrl.dom.scherm.querySelector('.oefen-fb');
+                  meld('Goed. Het commando is uitgevoerd.');
+                  ctrl.dom.volgende.focus();
+                } else fb('Dat is niet het juiste commando. Let op spaties en schrijfwijze, of toon de hint.', false);
+              });
+            } else if (frame.cmd && !frame.resultaat) {
+              const knop = ctrl.dom.scherm.querySelector('[data-doel]');
+              if (knop) knop.addEventListener('click', () => { if (staat.modus === 'auto') ctrl.gepauzeerd = true; gaNaar(ctrl, ctrl.subIndex + 1, { gebruiker: true, focusDoel: true }); });
+            }
+          } else {
+            ctrl.dom.scherm.querySelectorAll('button[data-el]').forEach(b => {
+              b.addEventListener('click', () => {
+                const goed = b.hasAttribute('data-doel');
+                if (oefen && !goed) {
+                  fb(`Niet deze: "${b.textContent.trim()}". Denk aan wat deze stap moet bereiken en probeer opnieuw, of toon de hint.`, false);
+                  return;
+                }
+                if (staat.modus === 'auto') ctrl.gepauzeerd = true;
+                const lijst2 = geefSubStappen(ctrl.stap);
+                if (ctrl.subIndex + 1 < lijst2.length) gaNaar(ctrl, ctrl.subIndex + 1, { gebruiker: true, focusDoel: true });
+              });
+            });
+          }
+
+          if (opties.gebruiker) {
+            meld(`Deelstap ${ctrl.subIndex + 1} van ${lijst.length}: ${oefen && heeftDoel ? 'oefenopdracht, zoek de juiste handeling' : frame.uitleg}`);
+            if (opties.focusDoel) {
+              const doel = ctrl.dom.scherm.querySelector('[data-doel], .cli-input');
+              (doel || ctrl.dom.volgende).focus({ preventScroll: true });
+            }
+          }
+        };
+
+        // ============================================================================
+        // 5. OPBOUW
+        // ============================================================================
+        const navSetup = document.getElementById('navSetup');
+        const navCyclus = document.getElementById('navCyclus');
+        const setupContainer = document.getElementById('setupContainer');
+        const cyclusContainer = document.getElementById('cyclusContainer');
+        const hulpContainer = document.getElementById('hulpContainer');
+        const balk = document.getElementById('balk');
+
+        const regelsHtml = (r) => `<ul class="list-disc pl-5 space-y-1">${r.map(x => `<li>${E(x)}</li>`).join('')}</ul>`;
+        const tabelHtml = (t) => `<table class="w-full text-left border border-slate-300"><thead class="bg-slate-100"><tr><th scope="col" class="px-2 py-1 w-1/2">Melding</th><th scope="col" class="px-2 py-1">Wat doe je?</th></tr></thead><tbody class="divide-y divide-slate-200">${t.map(([m, a]) => `<tr><td class="px-2 py-1.5 align-top font-mono text-xs break-words">${E(m)}</td><td class="px-2 py-1.5 align-top">${E(a)}</td></tr>`).join('')}</tbody></table>`;
+
+        const herbouwAlles = (bewaar = {}) => {
+          const stappen = maakStappenData();
+          navSetup.innerHTML = ''; navCyclus.innerHTML = '';
+          setupContainer.innerHTML = ''; cyclusContainer.innerHTML = '';
+          stapControllers = [];
+          ratios.clear();
+          if (observer) observer.disconnect();
+
+          const imac = staat.device === 'imac';
+          document.getElementById('werkplekBannerTekst').innerHTML = imac
+            ? '<strong>School-iMac (wordt elke 24 uur gereset).</strong> Staat je projectmap er nog? Dan hoef je alleen <strong>Stap 9 (Pull)</strong> te doen en kun je verder. Is je map weg? Doe dan <strong>Stap 0 en 1</strong>. Push altijd vóór je stopt: wat je niet gepusht hebt, is na de reset weg.'
+            : '<strong>Eigen laptop.</strong> Stap 0 (Koppelen) doe je eenmalig. Stap 1 (Clone) doe je één keer per project. Daarna herhaal je steeds <strong>Stap 2 t/m 9</strong>.';
+          document.getElementById('instellingenSamenvatting').textContent = `${toolNamen[staat.tool]} · ${staat.os === 'mac' ? 'macOS' : 'Windows'} · ${imac ? 'School-iMac' : 'Eigen laptop'} · ${modusNamen[staat.modus]}`;
+
+          stappen.forEach((stap) => {
+            const pil = document.createElement('a');
+            pil.href = `#stap${stap.nr}`;
+            pil.dataset.nav = stap.nr;
+            pil.className = 'nav-pil shrink-0 px-2.5 py-1 rounded-full font-bold ' + (stap.fase === 'setup' ? 'bg-slate-100 text-slate-800 hover:bg-slate-200' : 'bg-blue-50 text-blue-900 border border-blue-300 hover:bg-blue-100');
+            pil.textContent = `${stap.nr} ${stap.naam}`;
+            (stap.fase === 'setup' ? navSetup : navCyclus).appendChild(pil);
+
+            const sectie = document.createElement('section');
+            sectie.id = `stap${stap.nr}`;
+            sectie.dataset.stapNr = stap.nr;
+            sectie.setAttribute('aria-labelledby', `kop${stap.nr}`);
+            sectie.className = 'bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5';
+
+            const rolKleur = stap.rol.includes('Reviewer') ? 'bg-purple-100 text-purple-950 border-purple-400' : 'bg-slate-100 text-slate-900 border-slate-300';
+            const nrKleur = stap.fase === 'setup' ? 'bg-slate-800' : 'bg-blue-700';
+
+            const revHtml = stap.heeftReviewWissel ? `
+              <div class="flex flex-wrap items-center gap-2 bg-purple-50 border border-purple-300 rounded-xl p-2.5 text-xs" role="group" aria-label="Kies de review-situatie">
+                <span class="font-bold text-purple-950">Kies de situatie:</span>
+                <button type="button" data-rev="approve" class="rev-wissel px-2.5 py-1.5 rounded-lg font-bold"></button>
+                <button type="button" data-rev="changes" class="rev-wissel px-2.5 py-1.5 rounded-lg font-bold"></button>
+              </div>` : '';
+
+            const toonAnker = stap.anker && (staat.tool !== 'cli' || stap.ankerOokCli);
+            const ankerHtml = toonAnker ? `
+              <div class="bg-slate-900 text-slate-100 rounded-xl px-3.5 py-2.5 text-xs space-y-1">
+                <p class="text-slate-300 font-semibold">${E(stap.anker.label)}</p>
+                ${stap.anker.lines.map(l => `<code class="block font-mono text-lime-200 break-all">${E(l)}</code>`).join('')}
+                ${stap.anker.noot ? `<p class="text-slate-300">${E(stap.anker.noot)}</p>` : ''}
+              </div>` : '';
+
+            const extras = (stap.extra || []).concat(staat.tool === 'cli' && stap.extraCli ? stap.extraCli : []);
+            const extraHtml = extras.map(x => `
+              <details class="bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm">
+                <summary class="cursor-pointer font-bold">${E(x.titel)} <span aria-hidden="true">▾</span></summary>
+                <div class="mt-2 text-slate-800">${x.tabel ? tabelHtml(x.tabel) : regelsHtml(x.regels)}</div>
+              </details>`).join('');
+
+            const termHtml = stap.uitlegTerm ? `<p class="text-xs text-slate-700"><strong>Term:</strong> ${E(stap.uitlegTerm)}</p>` : '';
+
+            const quizHtml = stap.vraag ? `
+              <details class="quiz bg-blue-50 border border-blue-300 rounded-xl p-3 text-sm" ${staat.modus === 'oefen' ? 'open' : ''}>
+                <summary class="cursor-pointer font-bold text-blue-950">Check jezelf <span aria-hidden="true">▾</span></summary>
+                <p class="mt-2 font-medium">${E(stap.vraag.q)}</p>
+                <div class="mt-2 space-y-1.5">${stap.vraag.opties.map((o, i) => `<button type="button" data-q="${i}" class="quiz-opt block w-full text-left px-3 py-1.5 rounded-lg border border-slate-400 bg-white hover:bg-slate-50">${E(o)}</button>`).join('')}</div>
+                <p class="quiz-fb mt-2 font-semibold" aria-live="polite"></p>
+              </details>` : '';
+
+            sectie.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full ${nrKleur} text-white font-extrabold text-sm grid place-items-center shrink-0" aria-hidden="true">${stap.nr}</span>
+                  <h3 id="kop${stap.nr}" class="text-xl font-extrabold"><span class="sr-only">Stap ${stap.nr}: </span>${E(stap.naam)}</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="px-2.5 py-0.5 rounded-full font-bold border ${rolKleur}">Wie: ${E(stap.rol)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-medium bg-slate-50 text-slate-800 border border-slate-300">${E(stap.frequentie)}</span>
+                </div>
+              </div>
+              <p class="text-base font-medium">${E(stap.zin)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-slate-50 border border-slate-300 rounded-xl p-3"><strong class="block mb-1">Wat doet het?</strong><p class="text-slate-800 leading-relaxed">${E(stap.wat)}</p></div>
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-3"><strong class="block text-amber-950 mb-1">Waarom?</strong><p class="text-slate-900 leading-relaxed">${E(stap.waarom)}</p></div>
+              </div>
+              ${revHtml}
+              <div class="space-y-2">
+                <div class="sim-scherm"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="knop-vorige px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-400">◀ Vorige</button>
+                    <button type="button" class="knop-pauze hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-400"></button>
+                    <button type="button" class="knop-volgende px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-400">Volgende ▶</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <div class="sim-stippen flex items-center"></div>
+                    <span class="sim-teller text-xs font-semibold text-slate-700 tabular-nums"></span>
+                  </div>
+                </div>
+              </div>
+              ${termHtml}
+              ${quizHtml}
+              ${ankerHtml}
+              ${extraHtml}
+            `;
+            (stap.fase === 'setup' ? setupContainer : cyclusContainer).appendChild(sectie);
+
+            const ctrl = {
+              stap, sectie, subIndex: 0, gepauzeerd: false, hint: false, cmdOk: false, hover: false, frameSinds: Date.now(),
+              dom: {
+                scherm: sectie.querySelector('.sim-scherm'), teller: sectie.querySelector('.sim-teller'),
+                stippen: sectie.querySelector('.sim-stippen'), pauze: sectie.querySelector('.knop-pauze'),
+                vorige: sectie.querySelector('.knop-vorige'), volgende: sectie.querySelector('.knop-volgende')
+              }
+            };
+            const b = bewaar[stap.nr];
+            if (b) { ctrl.gepauzeerd = b.pauze; if (b.sub < geefSubStappen(stap).length) ctrl.subIndex = b.sub; }
+
+            ctrl.dom.vorige.addEventListener('click', () => { ctrl.gepauzeerd = true; gaNaar(ctrl, ctrl.subIndex - 1, { gebruiker: true }); });
+            ctrl.dom.volgende.addEventListener('click', () => volgende(ctrl, true));
+            ctrl.dom.pauze.addEventListener('click', () => {
+              const lijst = geefSubStappen(stap);
+              if (ctrl.subIndex === lijst.length - 1) { ctrl.gepauzeerd = false; gaNaar(ctrl, 0); return; }
+              ctrl.gepauzeerd = !ctrl.gepauzeerd;
+              ctrl.frameSinds = Date.now();
+              updateBediening(ctrl);
+            });
+            sectie.addEventListener('mouseenter', () => { ctrl.hover = true; });
+            sectie.addEventListener('mouseleave', () => { ctrl.hover = false; });
+            sectie.addEventListener('focusin', () => { ctrl.hover = true; });
+            sectie.addEventListener('focusout', () => { ctrl.hover = false; });
+
+            sectie.querySelectorAll('.rev-wissel').forEach(btn => btn.addEventListener('click', () => {
+              staat.reviewScenario = btn.dataset.rev;
+              ctrl.subIndex = 0; ctrl.gepauzeerd = false;
+              updateReviewKnoppen(ctrl);
+              bouwStippen(ctrl);
+              teken(ctrl, { gebruiker: true });
+            }));
+
+            sectie.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.q);
+              const fbEl = sectie.querySelector('.quiz-fb');
+              const goed = i === stap.vraag.goed;
+              fbEl.textContent = goed ? `Juist. ${stap.vraag.uitleg}` : 'Nog niet. Denk nog eens na en probeer opnieuw.';
+              fbEl.className = `quiz-fb mt-2 font-semibold ${goed ? 'text-emerald-800' : 'text-red-800'}`;
+            }));
+
+            updateReviewKnoppen(ctrl);
+            bouwStippen(ctrl);
+            teken(ctrl);
+            stapControllers.push(ctrl);
+          });
+
+          // Observer: kaart met de grootste zichtbare fractie is actief
+          const balkH = balk.offsetHeight;
+          observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => ratios.set(e.target.dataset.stapNr, e.isIntersecting ? e.intersectionRatio : 0));
+            let beste = null, max = 0;
+            ratios.forEach((r, nr) => { if (r > max) { max = r; beste = nr; } });
+            zichtbareStapNr = max >= 0.15 ? beste : null;
+            document.querySelectorAll('[data-nav]').forEach(p => {
+              if (p.dataset.nav === zichtbareStapNr) p.setAttribute('aria-current', 'location'); else p.removeAttribute('aria-current');
+              p.classList.toggle('ring-2', p.dataset.nav === zichtbareStapNr);
+              p.classList.toggle('ring-blue-700', p.dataset.nav === zichtbareStapNr);
+            });
+          }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20), rootMargin: `-${balkH}px 0px 0px 0px` });
+          stapControllers.forEach(c => observer.observe(c.sectie));
+
+          renderHulp();
+          synchroniseerKnoppen();
+        };
+
+        const updateReviewKnoppen = (ctrl) => {
+          ctrl.sectie.querySelectorAll('.rev-wissel').forEach(btn => {
+            const actief = btn.dataset.rev === staat.reviewScenario;
+            btn.textContent = btn.dataset.rev === 'approve' ? 'Scenario A: Approve' : 'Scenario B: Request changes';
+            btn.setAttribute('aria-pressed', String(actief));
+            btn.className = `rev-wissel px-2.5 py-1.5 rounded-lg font-bold ${actief ? (btn.dataset.rev === 'approve' ? 'bg-emerald-700 text-white' : 'bg-amber-700 text-white') : 'bg-white text-slate-900 border border-slate-400'}`;
+          });
+        };
+
+        const renderHulp = () => {
+          document.getElementById('hulpActieveToolLabel').textContent = toolNamen[staat.tool];
+          hulpContainer.innerHTML = '';
+          maakHulpData().forEach((item, idx) => {
+            const d = document.createElement('details');
+            d.className = 'bg-slate-50 border border-slate-300 rounded-xl p-4 open:bg-white';
+            if (idx === 0) d.open = true;
+            const lijst = item.stappen[staat.tool].map((t, i) => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold grid place-items-center shrink-0 mt-0.5" aria-hidden="true">${i + 1}</span><span class="text-slate-800 leading-relaxed">${E(t)}</span></li>`).join('');
+            d.innerHTML = `
+              <summary class="cursor-pointer flex items-center justify-between gap-3 font-bold text-sm sm:text-base"><span>${E(item.titel)}</span><span class="text-slate-600 text-xs" aria-hidden="true">▾</span></summary>
+              <div class="mt-3 pt-3 border-t border-slate-300 space-y-2.5 text-sm">
+                ${item.melding ? `<p class="font-mono text-xs bg-slate-900 text-lime-200 rounded-lg p-2.5 break-words">${E(item.melding)}</p>` : ''}
+                <p class="text-slate-800">${E(item.probleem)}</p>
+                <ol class="space-y-2">${lijst}</ol>
+                ${item.noot ? `<p class="text-slate-800 bg-blue-50 border border-blue-300 rounded-lg p-2.5">${E(item.noot)}</p>` : ''}
+              </div>`;
+            hulpContainer.appendChild(d);
+          });
+        };
+
+        // ============================================================================
+        // 6. AUTO-AFSPELEN (alleen op de actieve kaart, stopt aan het einde)
+        // ============================================================================
+        setInterval(() => {
+          if (staat.modus !== 'auto') return;
+          const c = stapControllers.find(x => x.stap.nr === zichtbareStapNr);
+          if (!c || c.gepauzeerd || c.hover) return;
+          const lijst = geefSubStappen(c.stap);
+          if (c.subIndex >= lijst.length - 1) return;
+          const frame = lijst[c.subIndex];
+          const duur = 1800 + 280 * woordenIn(frame.uitleg);
+          if (Date.now() - c.frameSinds >= duur) gaNaar(c, c.subIndex + 1);
+        }, 400);
+
+        // ============================================================================
+        // 7. INSTELLINGEN, SCROLL-BEHOUD EN KOPIEREN
+        // ============================================================================
+        const synchroniseerKnoppen = () => {
+          const stijl = (btn, actief) => {
+            btn.setAttribute('aria-pressed', String(actief));
+            btn.className = btn.className.replace(/\b(bg-slate-900|text-white|border-slate-900|bg-white|text-slate-900|border-slate-400)\b/g, '').trim() + (actief ? ' bg-slate-900 text-white border-slate-900' : ' bg-white text-slate-900 border-slate-400');
+          };
+          document.querySelectorAll('.tool-knop').forEach(b => stijl(b, b.dataset.tool === staat.tool));
+          document.querySelectorAll('.os-knop').forEach(b => stijl(b, b.dataset.os === staat.os));
+          document.querySelectorAll('.device-knop').forEach(b => stijl(b, b.dataset.device === staat.device));
+          document.querySelectorAll('.modus-knop').forEach(b => {
+            const actief = b.dataset.modus === staat.modus;
+            b.setAttribute('aria-pressed', String(actief));
+            b.className = `modus-knop text-left px-3 py-2 rounded-lg border text-xs sm:text-sm ${actief ? 'border-blue-700 bg-blue-50 ring-2 ring-blue-700' : 'border-slate-400 bg-white'}`;
+          });
+        };
+
+        const herbouwMetScroll = () => {
+          const bewaar = {};
+          stapControllers.forEach(c => { bewaar[c.stap.nr] = { sub: c.subIndex, pauze: c.gepauzeerd }; });
+          const h = balk.offsetHeight + 20;
+          let anker = null;
+          document.querySelectorAll('main section[id]').forEach(s => { if (s.getBoundingClientRect().top <= h) anker = s; });
+          const id = anker ? anker.id : null;
+          const top = anker ? anker.getBoundingClientRect().top : 0;
+          herbouwAlles(bewaar);
+          if (id) {
+            const nieuw = document.getElementById(id);
+            if (nieuw) window.scrollBy({ top: nieuw.getBoundingClientRect().top - top, behavior: 'instant' });
+          }
+        };
+
+        const paneel = document.getElementById('instellingenPaneel');
+        const paneelKnop = document.getElementById('instellingenKnop');
+        const zetPaneel = (open) => {
+          paneel.classList.toggle('hidden', !open);
+          paneelKnop.setAttribute('aria-expanded', String(open));
+        };
+        paneelKnop.addEventListener('click', () => zetPaneel(paneel.classList.contains('hidden')));
+        document.getElementById('instellingenSluit').addEventListener('click', () => { zetPaneel(false); paneelKnop.focus(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !paneel.classList.contains('hidden')) { zetPaneel(false); paneelKnop.focus(); } });
+        document.addEventListener('click', (e) => { if (!paneel.classList.contains('hidden') && !balk.contains(e.target)) zetPaneel(false); });
+
+        const koppel = (sel, sleutel, prop) => document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => {
+          staat[prop] = b.dataset[sleutel];
+          schrijfOpslag(`glr_gf2_${prop}`, staat[prop]);
+          herbouwMetScroll();
+        }));
+        koppel('.tool-knop', 'tool', 'tool');
+        koppel('.os-knop', 'os', 'os');
+        koppel('.device-knop', 'device', 'device');
+        koppel('.modus-knop', 'modus', 'modus');
+
+        document.querySelectorAll('.kopieer-knop').forEach(knop => knop.addEventListener('click', async () => {
+          const tekst = document.getElementById(knop.dataset.kopieer).textContent;
+          const oud = knop.textContent;
+          let gelukt = false;
+          try { await navigator.clipboard.writeText(tekst); gelukt = true; }
+          catch (_) {
+            const v = document.createElement('textarea');
+            v.value = tekst; v.style.position = 'fixed'; v.style.opacity = '0';
+            document.body.appendChild(v); v.select();
+            try { gelukt = document.execCommand('copy'); } catch (__) {}
+            document.body.removeChild(v);
+          }
+          knop.textContent = gelukt ? '✓ Gekopieerd' : 'Selecteer de tekst zelf';
+          meld(gelukt ? 'Gekopieerd naar het klembord' : 'Kopiëren is niet gelukt, selecteer de tekst zelf');
+          setTimeout(() => { knop.textContent = oud; }, 2200);
+        }));
+
+        // Hoogte van de balk beschikbaar maken voor scroll-padding
+        const zetBalkHoogte = () => document.documentElement.style.setProperty('--balk-h', balk.offsetHeight + 'px');
+        zetBalkHoogte();
+        if (window.ResizeObserver) new ResizeObserver(zetBalkHoogte).observe(balk);
+
+        herbouwAlles();
+      } catch (err) {
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+          const m = document.createElement('div');
+          m.className = 'bg-red-50 border-2 border-red-500 text-red-950 rounded-xl p-4 text-sm font-medium';
+          m.textContent = 'Er ging iets mis bij het opbouwen van de pagina: ' + err.message;
+          mainEl.prepend(m);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
