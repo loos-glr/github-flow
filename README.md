@@ -2,8 +2,6 @@
 
 Interactieve instructiepagina voor studenten Creative Software Developer (MBO 4) aan het Grafisch Lyceum Rotterdam. De pagina leert de GitHub Flow stap voor stap: Issue, branch, commit, push, Pull Request, code review, merge, switch en pull. Dit kan in PhpStorm, VS Code of de terminal.
 
-**Live:** https://melvinloos.github.io/github-flow/
-
 ## Wat zit erin
 
 - Overzicht van de cyclus, met het verschil tussen lokale `main` en `main` op GitHub
